@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="750" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#143d78"/>
+      <stop offset="55%" stop-color="#1a4d96"/>
+      <stop offset="100%" stop-color="#2772db"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="750" fill="url(#bg)"/>
+  <g opacity="0.14" stroke="#b8d4ff" stroke-width="1">
+    <path d="M0 150 H1200 M0 300 H1200 M0 450 H1200 M0 600 H1200"/>
+    <path d="M200 0 V750 M400 0 V750 M600 0 V750 M800 0 V750 M1000 0 V750"/>
+  </g>
+  
+      <g transform="translate(300 130)">
+        <rect x="40" y="40" width="240" height="420" fill="#0c2234" stroke="#28465b" stroke-width="2"/>
+        <rect x="320" y="0" width="240" height="460" fill="#173c59" stroke="#9ec7db" stroke-opacity="0.45" stroke-width="2"/>
+        <rect x="305" y="-10" width="270" height="10" fill="#c59b43"/>
+        <g fill="#1976a5" fill-opacity="0.28" stroke="#9ec7db" stroke-opacity="0.4">
+          <rect x="75" y="85" width="170" height="55"/>
+          <rect x="75" y="165" width="170" height="55"/>
+          <rect x="75" y="245" width="170" height="55"/>
+          <rect x="355" y="50" width="170" height="65"/>
+          <rect x="355" y="140" width="170" height="65"/>
+          <rect x="355" y="230" width="170" height="65"/>
+          <rect x="355" y="320" width="170" height="65"/>
+        </g>
+      </g>
+    
+  <rect x="44" y="44" width="330" height="34" rx="17" fill="#143d78" fill-opacity="0.82" stroke="#c59b43" stroke-opacity="0.6"/>
+  <text x="64" y="66" fill="#f7f1e3" font-family="system-ui, sans-serif" font-size="12" font-weight="600" letter-spacing="1.8">DEVELOPMENT PLACEHOLDER · PHOTO PENDING</text>
+  <rect x="0" y="615" width="1200" height="135" fill="#143d78" fill-opacity="0.9"/>
+  <text x="56" y="668" fill="#ffffff" font-family="system-ui, sans-serif" font-size="28" font-weight="700">Emerald 2</text>
+  <text x="56" y="704" fill="#b8d4ff" font-family="system-ui, sans-serif" font-size="16" font-weight="500">Airport Road / Lugbe, Abuja · Residential Development</text>
+  <text x="1144" y="704" text-anchor="end" fill="#c59b43" font-family="system-ui, sans-serif" font-size="13" font-weight="700" letter-spacing="2">DITTO GROUP</text>
+</svg>

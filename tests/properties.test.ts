@@ -1,0 +1,260 @@
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import { initialProperties } from "@/data/properties";
+import {
+  filterAndPaginateProperties,
+  buildSearchQueryString,
+} from "@/lib/properties/property.filters";
+import {
+  parsePropertySearchParams,
+  propertySchema,
+} from "@/lib/properties/property.schema";
+import {
+  getFeaturedProperties,
+  getPropertyBySlug,
+  getPropertyLocations,
+  getPublishedProperties,
+  getRelatedProperties,
+  searchProperties,
+} from "@/lib/properties/property.repository";
+import {
+  buildWhatsAppEnquiryMessage,
+  buildWhatsAppEnquiryUrl,
+  formatPropertyPrice,
+} from "@/lib/utils";
+import type { Property } from "@/lib/properties/property.types";
+
+describe("Property Inventory & Schema Validation", () => {
+  it("validates every record in initialProperties against propertySchema", () => {
+    for (const property of initialProperties) {
+      const result = propertySchema.safeParse(property);
+      expect(result.success, `Invalid property ${property.slug}`).toBe(true);
+    }
+  });
+
+  it("includes all 8 required Ditto Group developments", () => {
+    const names = initialProperties.map((p) => p.name);
+    expect(names).toContain("Diaspora Residence");
+    expect(names).toContain("Gidan Hutu");
+    expect(names).toContain("Dittoville Terraces & Apartments");
+    expect(names).toContain("Country Home 1 & 2");
+    expect(names).toContain("Metro Villa");
+    expect(names).toContain("Emerald 1");
+    expect(names).toContain("Emerald 2");
+    expect(names).toContain("Amazon Heights 1");
+  });
+
+  it("keeps unique slugs across all properties", () => {
+    const slugs = initialProperties.map((p) => p.slug);
+    expect(new Set(slugs).size).toBe(slugs.length);
+  });
+
+  it("references existing image files for the Lokogoma property", () => {
+    const lokogoma = initialProperties.find(
+      (property) => property.slug === "dittoville-luxury-apartments-lokogoma"
+    );
+
+    expect(lokogoma).toBeDefined();
+    for (const image of lokogoma?.images ?? []) {
+      const imagePath = join(
+        process.cwd(),
+        "public",
+        ...image.imageUrl.replace(/^\/+/, "").split("/")
+      );
+      expect(existsSync(imagePath), image.imageUrl).toBe(true);
+    }
+  });
+});
+
+describe("Published Visibility Isolation", () => {
+  it("excludes unpublished properties from published listings", async () => {
+    const published = await getPublishedProperties();
+    expect(published.every((p) => p.published)).toBe(true);
+    expect(
+      published.some((p) => p.slug === "internal-archive-placeholder")
+    ).toBe(false);
+  });
+
+  it("returns null for unpublished or non-existent slugs", async () => {
+    const unpublished = await getPropertyBySlug("internal-archive-placeholder");
+    const missing = await getPropertyBySlug("does-not-exist");
+    expect(unpublished).toBeNull();
+    expect(missing).toBeNull();
+  });
+
+  it("returns published property by slug and up to 6 featured properties", async () => {
+    const diaspora = await getPropertyBySlug("diaspora-residence-apo-wasa");
+    expect(diaspora).not.toBeNull();
+    expect(diaspora?.location).toBe("Apo Wasa, Abuja");
+
+    const featured = await getFeaturedProperties(6);
+    expect(featured.length).toBeGreaterThan(0);
+    expect(featured.length).toBeLessThanOrEqual(6);
+    expect(featured.every((p) => p.featured && p.published)).toBe(true);
+  });
+
+  it("returns related properties excluding the current property and unpublished records", async () => {
+    const diaspora = await getPropertyBySlug("diaspora-residence-apo-wasa");
+    expect(diaspora).not.toBeNull();
+    const related = await getRelatedProperties(diaspora!, 3);
+    expect(related.length).toBeLessThanOrEqual(3);
+    expect(related.every((p) => p.id !== diaspora!.id && p.published)).toBe(
+      true
+    );
+  });
+});
+
+describe("Search, Combined Filters, Sorting & Pagination", () => {
+  it("searches across property name, projectName, location, and description", async () => {
+    const byName = await searchProperties({ q: "Diaspora" });
+    expect(byName.items.map((p) => p.slug)).toContain(
+      "diaspora-residence-apo-wasa"
+    );
+
+    const byLocation = await searchProperties({ q: "Dawaki" });
+    expect(byLocation.items.map((p) => p.slug)).toContain(
+      "dittoville-terraces-apartments-dawaki"
+    );
+
+    const byAirport = await searchProperties({ q: "Airport Road" });
+    expect(byAirport.total).toBe(3);
+  });
+
+  it("combines multiple filters accurately", async () => {
+    const kujeSemiFinished = await searchProperties({
+      category: "SEMI_FINISHED",
+      location: "Kuje, Abuja",
+      availability: "AVAILABLE",
+    });
+    expect(kujeSemiFinished.total).toBe(1);
+    expect(kujeSemiFinished.items[0]?.slug).toBe("gidan-hutu-kuje");
+  });
+
+  it("handles numeric price filters and sorting on priced records", () => {
+    const fixture: Property[] = [
+      {
+        ...initialProperties[0]!,
+        id: "p1",
+        slug: "p1",
+        price: 45_000_000,
+        createdAt: "2026-11-01T00:00:00.000Z",
+      },
+      {
+        ...initialProperties[1]!,
+        id: "p2",
+        slug: "p2",
+        price: 18_000_000,
+        createdAt: "2026-11-05T00:00:00.000Z",
+      },
+      {
+        ...initialProperties[2]!,
+        id: "p3",
+        slug: "p3",
+        price: null,
+        createdAt: "2026-11-10T00:00:00.000Z",
+      },
+    ];
+
+    const ranged = filterAndPaginateProperties(fixture, {
+      minPrice: 15_000_000,
+      maxPrice: 30_000_000,
+    });
+    expect(ranged.total).toBe(1);
+    expect(ranged.items[0]?.id).toBe("p2");
+
+    const asc = filterAndPaginateProperties(fixture, { sort: "price_asc" });
+    expect(asc.items.map((p) => p.id)).toEqual(["p2", "p1", "p3"]);
+
+    const desc = filterAndPaginateProperties(fixture, { sort: "price_desc" });
+    expect(desc.items.map((p) => p.id)).toEqual(["p1", "p2", "p3"]);
+
+    const newest = filterAndPaginateProperties(fixture, { sort: "newest" });
+    expect(newest.items.map((p) => p.id)).toEqual(["p3", "p2", "p1"]);
+  });
+
+  it("paginates results cleanly and clamps out-of-range pages", async () => {
+    const page1 = await searchProperties({ page: 1, pageSize: 3 });
+    const page2 = await searchProperties({ page: 2, pageSize: 3 });
+    expect(page1.items.length).toBe(3);
+    expect(page2.items.length).toBe(3);
+    expect(page1.total).toBe(8);
+    expect(page1.totalPages).toBe(3);
+    expect(page1.items[0]?.id).not.toBe(page2.items[0]?.id);
+  });
+
+  it("extracts distinct sorted locations for published properties", async () => {
+    const locations = await getPropertyLocations();
+    expect(locations).toContain("Apo Wasa, Abuja");
+    expect(locations).toContain("Kuje, Abuja");
+    expect(locations).not.toContain("Abuja"); // unpublished draft location
+  });
+});
+
+describe("URL Parameter Validation & Serialization", () => {
+  it("flags invalid price ranges where minPrice > maxPrice", () => {
+    const { params, errors } = parsePropertySearchParams({
+      minPrice: "50000000",
+      maxPrice: "10000000",
+      q: "Kuje",
+    });
+    expect(errors.maxPrice).toBeTruthy();
+    expect(params.q).toBe("Kuje");
+    expect(params.maxPrice).toBeUndefined();
+  });
+
+  it("parses correctly grouped commas in price filters", () => {
+    const { params, errors } = parsePropertySearchParams({
+      minPrice: "1,500,000",
+      maxPrice: "2,000,000",
+    });
+
+    expect(errors).toEqual({});
+    expect(params.minPrice).toBe(1_500_000);
+    expect(params.maxPrice).toBe(2_000_000);
+  });
+
+  it("rejects malformed comma grouping in price filters", () => {
+    const { params, errors } = parsePropertySearchParams({
+      minPrice: "15,00,000",
+    });
+
+    expect(errors.minPrice).toBeTruthy();
+    expect(params.minPrice).toBeUndefined();
+  });
+
+  it("serializes and omits default parameters cleanly", () => {
+    const qs = buildSearchQueryString({
+      q: "Apo Wasa",
+      category: "LAND_AND_PLOTS",
+      sort: "newest",
+      page: 1,
+    });
+    expect(qs).toBe("q=Apo+Wasa&category=LAND_AND_PLOTS");
+  });
+});
+
+describe("Formatting & WhatsApp Enquiry Links", () => {
+  it("formats null prices as Contact for Price and abbreviates large currency amounts", () => {
+    expect(formatPropertyPrice(null)).toBe("Contact for Price");
+    expect(formatPropertyPrice(25_000_000, "NGN")).toContain("25M");
+    expect(formatPropertyPrice(1_500_000_000, "NGN")).toContain("1.5B");
+    expect(formatPropertyPrice(1_500, "NGN")).toContain("1.5K");
+  });
+
+  it("generates WhatsApp enquiry messages identifying the selected property", () => {
+    const msg = buildWhatsAppEnquiryMessage(
+      "Diaspora Residence",
+      "Apo Wasa, Abuja"
+    );
+    expect(msg).toContain("Diaspora Residence");
+    expect(msg).toContain("Apo Wasa, Abuja");
+
+    const url = buildWhatsAppEnquiryUrl(
+      "Diaspora Residence",
+      "Apo Wasa, Abuja"
+    );
+    expect(url).toContain("https://wa.me/");
+    expect(url).toContain(encodeURIComponent("Diaspora Residence"));
+  });
+});

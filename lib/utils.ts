@@ -1,0 +1,66 @@
+import { clsx, type ClassValue } from "clsx";
+import { twMerge } from "tailwind-merge";
+import { siteConfig } from "@/lib/config/site";
+
+export function cn(...inputs: ClassValue[]) {
+  return twMerge(clsx(inputs));
+}
+
+export function formatPropertyPrice(
+  price: number | null | undefined,
+  currency: string = "NGN"
+): string {
+  if (price === null || price === undefined || Number.isNaN(price)) {
+    return "Contact for Price";
+  }
+
+  try {
+    return new Intl.NumberFormat("en-NG", {
+      style: "currency",
+      currency,
+      notation: "compact",
+      compactDisplay: "short",
+      maximumFractionDigits: 1,
+    }).format(price);
+  } catch {
+    return `${currency} ${price.toLocaleString("en-NG")}`;
+  }
+}
+
+export function sanitizePhoneForLink(phone: string): string {
+  return phone.replace(/[^\d+]/g, "");
+}
+
+export function sanitizeWhatsAppDigits(phone: string): string {
+  return phone.replace(/\D/g, "");
+}
+
+export function buildWhatsAppEnquiryMessage(
+  propertyName?: string,
+  location?: string
+): string {
+  if (propertyName && location) {
+    return `Hello Ditto Group, I am interested in learning more about ${propertyName} located at ${location}. Kindly provide more information.`;
+  }
+  if (propertyName) {
+    return `Hello Ditto Group, I am interested in learning more about ${propertyName}. Kindly provide more information.`;
+  }
+  return "Hello Ditto Group, I would like to enquire about your available properties and developments. Kindly provide more information.";
+}
+
+export function buildWhatsAppEnquiryUrl(
+  propertyName?: string,
+  location?: string
+): string {
+  const message = buildWhatsAppEnquiryMessage(propertyName, location);
+  const digits = sanitizeWhatsAppDigits(siteConfig.contact.whatsappNumber);
+  const encoded = encodeURIComponent(message);
+  return digits
+    ? `https://wa.me/${digits}?text=${encoded}`
+    : `https://wa.me/?text=${encoded}`;
+}
+
+export function buildTelUrl(): string | null {
+  const phone = sanitizePhoneForLink(siteConfig.contact.phoneNumber);
+  return phone ? `tel:${phone}` : null;
+}

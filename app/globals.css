@@ -1,0 +1,217 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 210 30% 13%;
+    --card: 0 0% 100%;
+    --card-foreground: 210 30% 13%;
+    --primary: 215 71% 42%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 200 18% 96%;
+    --secondary-foreground: 210 30% 13%;
+    --muted: 200 18% 90%;
+    --muted-foreground: 206 11% 50%;
+    --accent: 41 53% 52%;
+    --accent-foreground: 210 30% 13%;
+    --border: 204 20% 90%;
+    --input: 204 20% 90%;
+    --ring: 215 71% 42%;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased selection:bg-coolblue-soft selection:text-navy;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-heading tracking-tight text-navy;
+  }
+}
+
+html.dark {
+  color-scheme: dark;
+  --background: 222 47% 8%;
+  --foreground: 210 20% 96%;
+  --card: 222 39% 12%;
+  --card-foreground: 210 20% 96%;
+  --primary: 212 84% 62%;
+  --primary-foreground: 222 47% 8%;
+  --secondary: 217 32% 17%;
+  --secondary-foreground: 210 20% 96%;
+  --muted: 217 32% 20%;
+  --muted-foreground: 215 20% 70%;
+  --accent-foreground: 222 47% 8%;
+  --border: 215 27% 24%;
+  --input: 215 27% 24%;
+  --ring: 212 84% 62%;
+}
+
+body::after {
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+  pointer-events: none;
+  background-image: url("/images/ditto-group-foreground-watermark-logo.png");
+  background-repeat: no-repeat;
+  background-position: right -12vw center;
+  background-size: auto 112vh;
+  content: "";
+  opacity: 0.08;
+}
+
+html.dark body::after {
+  opacity: 0.06;
+}
+
+html.dark [class~="bg-white"] {
+  background-color: #111827;
+}
+
+html.dark [class~="bg-white/95"] {
+  background-color: rgb(17 24 39 / 95%);
+}
+
+html.dark [class~="bg-white/90"] {
+  background-color: rgb(17 24 39 / 90%);
+}
+
+html.dark footer [class~="bg-white"] {
+  background-color: #fff;
+}
+
+html.dark [class~="bg-lightgrey"],
+html.dark [class~="bg-lightgrey/50"],
+html.dark [class~="bg-lightgrey/60"] {
+  background-color: #1e293b;
+}
+
+html.dark [class~="bg-lightgrey-border/70"] {
+  background-color: rgb(71 85 105 / 70%);
+}
+
+html.dark [class~="bg-coolblue-soft"],
+html.dark [class~="bg-coolblue-soft/40"] {
+  background-color: #1e3a5f;
+}
+
+html.dark [class~="bg-amber-50"] {
+  background-color: #422006;
+}
+
+html.dark [class~="bg-emerald-50"] {
+  background-color: #064e3b;
+}
+
+html.dark [class~="bg-slate-100"] {
+  background-color: #334155;
+}
+
+html.dark [class~="text-charcoal"] {
+  color: #e2e8f0;
+}
+
+html.dark [class~="text-charcoal-muted"] {
+  color: #cbd5e1;
+}
+
+html.dark [class~="text-charcoal-subtle"] {
+  color: #94a3b8;
+}
+
+html.dark [class~="text-navy"] {
+  color: #bfdbfe;
+}
+
+html.dark [class~="text-navy-dark"] {
+  color: #dbeafe;
+}
+
+html.dark [class~="text-navy/70"] {
+  color: rgb(191 219 254 / 70%);
+}
+
+html.dark [class~="text-coolblue"] {
+  color: #93c5fd;
+}
+
+html.dark [class~="text-red"],
+html.dark [class~="text-red-700"] {
+  color: #fca5a5;
+}
+
+html.dark [class~="text-amber-950"],
+html.dark [class~="text-amber-700"] {
+  color: #fcd34d;
+}
+
+html.dark [class~="text-emerald-800"] {
+  color: #a7f3d0;
+}
+
+html.dark [class~="text-slate-700"] {
+  color: #e2e8f0;
+}
+
+html.dark [class~="border-lightgrey-border"] {
+  border-color: #334155;
+}
+
+html.dark [class~="border-amber-300"] {
+  border-color: #b45309;
+}
+
+html.dark [class~="border-emerald-200"] {
+  border-color: #065f46;
+}
+
+html.dark [class~="border-slate-200"] {
+  border-color: #475569;
+}
+
+html.dark [class~="hover:bg-lightgrey"]:hover {
+  background-color: #334155;
+}
+
+html.dark [class~="hover:bg-white"]:hover {
+  background-color: #1e293b;
+}
+
+html.dark [class~="hover:bg-coolblue-soft"]:hover {
+  background-color: #1e3a5f;
+}
+
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+  color: #94a3b8;
+}
+
+@media (min-width: 768px) {
+  .container {
+    padding-left: 1.75rem;
+    padding-right: 1.75rem;
+  }
+}
+
+@media (max-width: 640px) {
+  body::after {
+    background-position: right -18vw center;
+    background-size: auto 82vh;
+    opacity: 0.06;
+  }
+}
+
+@media (min-width: 1024px) {
+  .container {
+    padding-left: 3.25rem;
+    padding-right: 3.25rem;
+  }
+}

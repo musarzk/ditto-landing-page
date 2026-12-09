@@ -1,0 +1,79 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum PropertyCategory {
+  LAND_AND_PLOTS
+  HOUSES
+  SEMI_FINISHED
+  APARTMENTS
+  TERRACES
+  DEVELOPMENTS
+}
+
+enum AvailabilityStatus {
+  AVAILABLE
+  SOLD_OUT
+  COMING_SOON
+}
+
+enum DevelopmentStatus {
+  SERVICED_PLOTS
+  ONGOING
+  UPCOMING
+  COMPLETED
+  LONG_TERM_INVESTMENT
+  PENDING_VERIFICATION
+}
+
+model Property {
+  id                 String             @id @default(cuid())
+  name               String
+  slug               String             @unique
+  projectName        String
+  shortDescription   String
+  description        String
+  category           PropertyCategory
+  propertyType       String
+  location           String
+  price              Float?
+  currency           String             @default("NGN")
+  landSize           String?
+  floorArea          String?
+  availabilityStatus AvailabilityStatus @default(COMING_SOON)
+  developmentStatus  DevelopmentStatus  @default(PENDING_VERIFICATION)
+  features           String[]
+  paymentInfo        String?
+  featured           Boolean            @default(false)
+  published          Boolean            @default(false)
+  seoTitle           String?
+  seoDescription     String?
+  images             PropertyImage[]
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+
+  @@index([slug])
+  @@index([name])
+  @@index([category])
+  @@index([location])
+  @@index([availabilityStatus])
+  @@index([price])
+  @@index([published])
+}
+
+model PropertyImage {
+  id            String   @id @default(cuid())
+  propertyId    String
+  property      Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  imageUrl      String
+  altText       String
+  displayOrder  Int      @default(0)
+  isPlaceholder Boolean  @default(false)
+
+  @@index([propertyId, displayOrder])
+}

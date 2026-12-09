@@ -1,0 +1,345 @@
+import Link from "next/link";
+import {
+  Building2,
+  CheckCircle2,
+  CreditCard,
+  Layers,
+  MapPin,
+  Maximize2,
+  MessageCircle,
+  Phone,
+  ShieldCheck,
+} from "lucide-react";
+import { Badge } from "@/components/ui/Badge";
+import { Breadcrumb } from "@/components/ui/Breadcrumb";
+import { PropertyGallery } from "@/components/properties/PropertyGallery";
+import { siteConfig } from "@/lib/config/site";
+import {
+  buildTelUrl,
+  buildWhatsAppEnquiryUrl,
+  formatPropertyPrice,
+} from "@/lib/utils";
+import {
+  AVAILABILITY_LABELS,
+  CATEGORY_LABELS,
+  DEVELOPMENT_STATUS_LABELS,
+  type AvailabilityStatus,
+  type Property,
+} from "@/lib/properties/property.types";
+
+const statusBadgeVariant: Record<
+  AvailabilityStatus,
+  "available" | "soldOut" | "comingSoon"
+> = {
+  AVAILABLE: "available",
+  SOLD_OUT: "soldOut",
+  COMING_SOON: "comingSoon",
+};
+
+export function PropertyDetails({ property }: { property: Property }) {
+  const whatsappUrl = buildWhatsAppEnquiryUrl(property.name, property.location);
+  const telUrl = buildTelUrl();
+  const formattedPrice = formatPropertyPrice(property.price, property.currency);
+
+  const specs = [
+    {
+      label: "Property Name",
+      value: property.name,
+      icon: Building2,
+    },
+    {
+      label: "Category",
+      value: CATEGORY_LABELS[property.category],
+      icon: Layers,
+    },
+    {
+      label: "Property Type",
+      value: property.propertyType,
+      icon: Building2,
+    },
+    {
+      label: "Location",
+      value: property.location,
+      icon: MapPin,
+    },
+    {
+      label: "Plot / Land Size",
+      value: property.landSize ?? "Information Coming Soon",
+      icon: Maximize2,
+    },
+    {
+      label: "Floor Area",
+      value: property.floorArea ?? "Information Coming Soon",
+      icon: Maximize2,
+    },
+    {
+      label: "Development Status",
+      value: DEVELOPMENT_STATUS_LABELS[property.developmentStatus],
+      icon: ShieldCheck,
+    },
+    {
+      label: "Availability",
+      value: AVAILABILITY_LABELS[property.availabilityStatus],
+      icon: CheckCircle2,
+    },
+  ];
+
+  return (
+    <article className="bg-white pb-24 lg:pb-16">
+      <div className="container py-8 md:py-12">
+        <Breadcrumb
+          items={[
+            { label: "Home", href: "/" },
+            { label: "Properties", href: "/properties" },
+            {
+              label: CATEGORY_LABELS[property.category],
+              href: `/properties?category=${property.category}`,
+            },
+            { label: property.name },
+          ]}
+        />
+
+        {/* Header */}
+        <header className="mb-8 flex flex-col justify-between gap-6 border-b border-lightgrey-border pb-8 lg:flex-row lg:items-end">
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge variant={statusBadgeVariant[property.availabilityStatus]}>
+                {AVAILABILITY_LABELS[property.availabilityStatus]}
+              </Badge>
+              <Badge variant="coolblue">
+                {CATEGORY_LABELS[property.category]}
+              </Badge>
+              <Badge variant="neutral">
+                {DEVELOPMENT_STATUS_LABELS[property.developmentStatus]}
+              </Badge>
+            </div>
+
+            <h1 className="font-heading text-3xl font-bold tracking-tight text-navy sm:text-4xl lg:text-[2.5rem]">
+              {property.name}
+            </h1>
+
+            <p className="inline-flex items-center gap-1.5 text-sm font-medium text-charcoal-muted">
+              <MapPin className="h-4 w-4 text-coolblue" aria-hidden="true" />
+              {property.location}
+            </p>
+          </div>
+
+          <div className="rounded-xl border border-lightgrey-border bg-lightgrey px-5 py-4 lg:min-w-[260px] lg:text-right">
+            <span className="block text-[11px] font-bold uppercase tracking-wider text-charcoal-subtle">
+              Approved Price
+            </span>
+            <p className="mt-1 font-heading text-2xl font-bold text-navy">
+              {formattedPrice}
+            </p>
+          </div>
+        </header>
+
+        {/* Main 2-column content */}
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
+          {/* Left column: Gallery, Overview, Specs, Features, Payment */}
+          <div className="space-y-10 lg:col-span-8">
+            <PropertyGallery
+              propertyName={property.name}
+              images={property.images}
+            />
+
+            {/* Overview */}
+            <section aria-labelledby="overview-heading">
+              <h2
+                id="overview-heading"
+                className="font-heading text-2xl font-bold text-navy"
+              >
+                Property Overview
+              </h2>
+              <p className="mt-3 text-base leading-relaxed text-charcoal-muted">
+                {property.description}
+              </p>
+            </section>
+
+            {/* Specifications */}
+            <section aria-labelledby="specs-heading">
+              <h2
+                id="specs-heading"
+                className="font-heading text-2xl font-bold text-navy"
+              >
+                Property Specifications
+              </h2>
+              <dl className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                {specs.map((spec) => {
+                  const Icon = spec.icon;
+                  return (
+                    <div
+                      key={spec.label}
+                      className="flex items-start gap-3 rounded-xl border border-lightgrey-border bg-lightgrey/50 p-4"
+                    >
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-coolblue shadow-xs">
+                        <Icon className="h-4 w-4" aria-hidden="true" />
+                      </div>
+                      <div>
+                        <dt className="text-[11px] font-semibold uppercase tracking-wider text-charcoal-subtle">
+                          {spec.label}
+                        </dt>
+                        <dd className="mt-0.5 text-sm font-semibold text-navy">
+                          {spec.value}
+                        </dd>
+                      </div>
+                    </div>
+                  );
+                })}
+              </dl>
+            </section>
+
+            {/* Features */}
+            <section aria-labelledby="features-heading">
+              <h2
+                id="features-heading"
+                className="font-heading text-2xl font-bold text-navy"
+              >
+                Verified Features &amp; Details
+              </h2>
+              {property.features.length > 0 ? (
+                <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  {property.features.map((feature) => (
+                    <li
+                      key={feature}
+                      className="flex items-center gap-2.5 rounded-lg border border-lightgrey-border bg-white px-4 py-3 text-sm text-charcoal"
+                    >
+                      <CheckCircle2
+                        className="h-4 w-4 shrink-0 text-coolblue"
+                        aria-hidden="true"
+                      />
+                      <span>{feature}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <div className="mt-4 rounded-xl border border-lightgrey-border bg-lightgrey/50 p-5 text-sm leading-relaxed text-charcoal-muted">
+                  Verified feature specifications and documentation schedules
+                  for <span className="font-semibold text-navy">{property.name}</span>{" "}
+                  are available directly from Ditto Group upon enquiry.
+                </div>
+              )}
+            </section>
+
+            {/* Approved Payment Information */}
+            <section aria-labelledby="payment-heading">
+              <div className="rounded-xl border border-lightgrey-border bg-coolblue-soft/40 p-6">
+                <div className="flex items-start gap-3">
+                  <CreditCard
+                    className="mt-0.5 h-5 w-5 shrink-0 text-coolblue"
+                    aria-hidden="true"
+                  />
+                  <div>
+                    <h2
+                      id="payment-heading"
+                      className="font-heading text-lg font-bold text-navy"
+                    >
+                      Approved Payment Information
+                    </h2>
+                    <p className="mt-1.5 text-sm leading-relaxed text-charcoal-muted">
+                      {property.paymentInfo ??
+                        "Approved payment structures, plot/unit pricing, and official commercial terms are issued directly by Ditto Group representatives upon enquiry."}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          {/* Right column: Enquiry CTA Sidebar */}
+          <aside className="lg:col-span-4">
+            <div className="sticky top-28 rounded-2xl border border-lightgrey-border bg-white p-6 shadow-panel">
+              <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-coolblue">
+                Direct Property Enquiry
+              </span>
+              <h2 className="mt-2 font-heading text-xl font-bold text-navy">
+                Enquire about {property.name}
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-charcoal-muted">
+                Speak with the Ditto Group advisory team for verified pricing,
+                current unit availability, and documentation details.
+              </p>
+
+              <div className="mt-6 space-y-3">
+                <a
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-md bg-[#128C7E] px-5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-[#0e7267]"
+                >
+                  <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                  Enquire on WhatsApp
+                </a>
+
+                {telUrl ? (
+                  <a
+                    href={telUrl}
+                    className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-md border border-navy bg-white px-5 text-sm font-semibold text-navy transition-colors hover:bg-navy hover:text-white"
+                  >
+                    <Phone className="h-4 w-4" aria-hidden="true" />
+                    Call {siteConfig.contact.phoneNumber}
+                  </a>
+                ) : (
+                  <Link
+                    href="/#contact"
+                    className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-md border border-lightgrey-border bg-lightgrey px-5 text-sm font-semibold text-navy transition-colors hover:border-navy"
+                  >
+                    <Phone className="h-4 w-4 text-coolblue" aria-hidden="true" />
+                    Telephone Contact Details
+                  </Link>
+                )}
+              </div>
+
+              <div className="mt-6 space-y-2 border-t border-lightgrey-border pt-5 text-xs text-charcoal-muted">
+                <p>
+                  <span className="font-semibold text-navy">Location:</span>{" "}
+                  {property.location}
+                </p>
+                <p>
+                  <span className="font-semibold text-navy">Status:</span>{" "}
+                  {AVAILABILITY_LABELS[property.availabilityStatus]}
+                </p>
+                <p>
+                  <span className="font-semibold text-navy">Office:</span>{" "}
+                  {siteConfig.contact.officeAddress}
+                </p>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+
+      {/* Non-obstructive Mobile Sticky Enquiry Bar */}
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-lightgrey-border bg-white/95 px-4 py-3 shadow-panel backdrop-blur-md lg:hidden">
+        <div className="mx-auto flex max-w-lg items-center gap-2.5">
+          <a
+            href={whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-md bg-[#128C7E] px-4 text-xs font-semibold text-white"
+          >
+            <MessageCircle className="h-4 w-4" aria-hidden="true" />
+            WhatsApp Enquiry
+          </a>
+          {telUrl ? (
+            <a
+              href={telUrl}
+              className="inline-flex h-11 items-center justify-center gap-1.5 rounded-md border border-navy bg-white px-4 text-xs font-semibold text-navy"
+            >
+              <Phone className="h-4 w-4" aria-hidden="true" />
+              Call
+            </a>
+          ) : (
+            <Link
+              href="/#contact"
+              className="inline-flex h-11 items-center justify-center gap-1.5 rounded-md border border-lightgrey-border bg-lightgrey px-4 text-xs font-semibold text-navy"
+            >
+              <Phone className="h-4 w-4 text-coolblue" aria-hidden="true" />
+              Contact
+            </Link>
+          )}
+        </div>
+      </div>
+    </article>
+  );
+}
