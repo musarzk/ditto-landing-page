@@ -33,16 +33,22 @@ describe("Property Inventory & Schema Validation", () => {
     }
   });
 
-  it("includes all 8 required Ditto Group developments", () => {
-    const names = initialProperties.map((p) => p.name);
-    expect(names).toContain("Diaspora Residence");
-    expect(names).toContain("Gidan Hutu");
-    expect(names).toContain("Dittoville Terraces & Apartments");
-    expect(names).toContain("Country Home 1 & 2");
-    expect(names).toContain("Metro Villa");
-    expect(names).toContain("Emerald 1");
-    expect(names).toContain("Emerald 2");
-    expect(names).toContain("Amazon Heights 1");
+  it("includes the current published property inventory", () => {
+    const publishedSlugs = initialProperties
+      .filter((property) => property.published)
+      .map((property) => property.slug)
+      .sort();
+
+    expect(publishedSlugs).toEqual([
+      "amazon-heights-1-airport-road",
+      "dittoville-garden-gidan-dabo",
+      "dittoville-guzape",
+      "dittoville-luxury-apartments-lokogoma",
+      "dittoville-terrace-apartments",
+      "dittoville-terraces-apartments-kaura",
+      "emerald-2-airport-road-lugbe",
+      "gidan-hutu-kuje",
+    ]);
   });
 
   it("keeps unique slugs across all properties", () => {
@@ -84,9 +90,11 @@ describe("Published Visibility Isolation", () => {
   });
 
   it("returns published property by slug and up to 6 featured properties", async () => {
-    const diaspora = await getPropertyBySlug("diaspora-residence-apo-wasa");
-    expect(diaspora).not.toBeNull();
-    expect(diaspora?.location).toBe("Apo Wasa, Abuja");
+    const lokogoma = await getPropertyBySlug(
+      "dittoville-luxury-apartments-lokogoma"
+    );
+    expect(lokogoma).not.toBeNull();
+    expect(lokogoma?.location).toBe("Lokogoma, Abuja");
 
     const featured = await getFeaturedProperties(6);
     expect(featured.length).toBeGreaterThan(0);
@@ -95,11 +103,13 @@ describe("Published Visibility Isolation", () => {
   });
 
   it("returns related properties excluding the current property and unpublished records", async () => {
-    const diaspora = await getPropertyBySlug("diaspora-residence-apo-wasa");
-    expect(diaspora).not.toBeNull();
-    const related = await getRelatedProperties(diaspora!, 3);
+    const lokogoma = await getPropertyBySlug(
+      "dittoville-luxury-apartments-lokogoma"
+    );
+    expect(lokogoma).not.toBeNull();
+    const related = await getRelatedProperties(lokogoma!, 3);
     expect(related.length).toBeLessThanOrEqual(3);
-    expect(related.every((p) => p.id !== diaspora!.id && p.published)).toBe(
+    expect(related.every((p) => p.id !== lokogoma!.id && p.published)).toBe(
       true
     );
   });
@@ -107,28 +117,35 @@ describe("Published Visibility Isolation", () => {
 
 describe("Search, Combined Filters, Sorting & Pagination", () => {
   it("searches across property name, projectName, location, and description", async () => {
-    const byName = await searchProperties({ q: "Diaspora" });
+    const byName = await searchProperties({ q: "Dittoville Luxury" });
     expect(byName.items.map((p) => p.slug)).toContain(
-      "diaspora-residence-apo-wasa"
+      "dittoville-luxury-apartments-lokogoma"
     );
 
-    const byLocation = await searchProperties({ q: "Dawaki" });
+    const byLocation = await searchProperties({ q: "Guzape" });
     expect(byLocation.items.map((p) => p.slug)).toContain(
-      "dittoville-terraces-apartments-dawaki"
+      "dittoville-guzape"
+    );
+
+    const byDescription = await searchProperties({ q: "Prospective buyers" });
+    expect(byDescription.items.map((p) => p.slug)).toContain(
+      "dittoville-terrace-apartments"
     );
 
     const byAirport = await searchProperties({ q: "Airport Road" });
-    expect(byAirport.total).toBe(3);
+    expect(byAirport.total).toBe(2);
   });
 
   it("combines multiple filters accurately", async () => {
     const kujeSemiFinished = await searchProperties({
       category: "SEMI_FINISHED",
-      location: "Kuje, Abuja",
+      location: "Dawaki, Abuja",
       availability: "AVAILABLE",
     });
     expect(kujeSemiFinished.total).toBe(1);
-    expect(kujeSemiFinished.items[0]?.slug).toBe("gidan-hutu-kuje");
+    expect(kujeSemiFinished.items[0]?.slug).toBe(
+      "dittoville-terrace-apartments"
+    );
   });
 
   it("handles numeric price filters and sorting on priced records", () => {
@@ -185,7 +202,7 @@ describe("Search, Combined Filters, Sorting & Pagination", () => {
 
   it("extracts distinct sorted locations for published properties", async () => {
     const locations = await getPropertyLocations();
-    expect(locations).toContain("Apo Wasa, Abuja");
+    expect(locations).toContain("Dawaki, Abuja");
     expect(locations).toContain("Kuje, Abuja");
     expect(locations).not.toContain("Abuja"); // unpublished draft location
   });

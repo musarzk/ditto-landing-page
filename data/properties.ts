@@ -207,17 +207,17 @@ export const initialProperties: Property[] = [
 
   
   {
-    id: "dittoville-garden-gidan-dabo",
-    name: "Dittoville Garden Gidan Dabo",
-    slug: "dittoville-garden-gidan-dabo",
-    projectName: "Dittoville Garden Gidan Dabo",
+    id: "dittoville-garden-Filin-dabo",
+    name: "Dittoville Garden Filin Dabo",
+    slug: "dittoville-garden-filin-dabo",
+    projectName: "Dittoville Garden Filin Dabo",
     shortDescription:
-      "Residential home development opportunities situated in Gidan Dabo, Abuja.",
+      "Residential home development opportunities situated in Filin Dabo, Abuja.",
     description:
-      "Dittoville Garden Gidan Dabo comprises residential property opportunities by Ditto Group in Gidan Dabo, Abuja. Connect with our representatives for current phase status, verified pricing, and official property specifications.",
+      "Dittoville Garden Filin Dabo comprises residential property opportunities by Ditto Group in Filin Dabo, Abuja. Connect with our representatives for current phase status, verified pricing, and official property specifications.",
     category: "SEMI_FINISHED",
     propertyType: "Residential Homes",
-    location: "Gidan Dabo, Abuja",
+    location: "Filin Dabo, Abuja",
     price: null,
     currency: "NGN",
     landSize: null,
@@ -228,29 +228,29 @@ export const initialProperties: Property[] = [
     paymentInfo: null,
     images: [
       {
-        id: "img-dittoville-garden-gidan-dabo-1",
-        propertyId: "dittoville-garden-gidan-dabo",
+        id: "img-dittoville-garden-filin-dabo-1",
+        propertyId: "dittoville-garden-filin-dabo",
         imageUrl: "/images/dittoville-Images/dittovillegarden1.png",
         altText:
-          " Dittoville Garden in Gidan Dabo, Abuja",
+          " Dittoville Garden in Filin Dabo, Abuja",
         displayOrder: 0,
         isPlaceholder: true,
       },
       {
-        id: "img-dittoville-garden-gidan-dabo-2",
-        propertyId: "dittoville-garden-gidan-dabo",
-        imageUrl: "/images/dittoville-Images/dittovillegidandabo2.svg",
+        id: "img-dittoville-garden-filin-dabo-2",
+        propertyId: "dittoville-garden-filin-dabo",
+        imageUrl: "/images/dittoville-Images/dittovillegarden2.svg",
         altText:
-          "Residential context placeholder for Dittoville Garden Gidan Dabo in Gidan Dabo, Abuja",
+          "Residential context placeholder for Dittoville Garden Filin Dabo in Filin Dabo, Abuja",
         displayOrder: 1,
         isPlaceholder: true,
       },
     ],
     featured: true,
     published: true,
-    seoTitle: "Dittoville Garden Gidan Dabo — Gidan Dabo, Abuja | Ditto Group",
+    seoTitle: "Dittoville Garden Filin Dabo — Filin Dabo, Abuja | Ditto Group",
     seoDescription:
-      "Discover Dittoville Garden Gidan Dabo in Gidan Dabo, Abuja by Ditto Group. Contact our advisory team for verified availability and pricing.",
+      "Discover Dittoville Garden Filin Dabo in Filin Dabo, Abuja by Ditto Group. Contact our advisory team for verified availability and pricing.",
     createdAt: "2026-11-14T09:00:00.000Z",
     updatedAt: "2026-11-14T09:00:00.000Z",
   },
