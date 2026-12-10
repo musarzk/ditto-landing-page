@@ -20,6 +20,9 @@ const manrope = Manrope({
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.baseUrl),
+  icons: {
+    icon: "/images/favicon/favicon.png",
+  },
   title: {
     default: `${siteConfig.name} | Find the Right Property. Secure Your Future.`,
     template: `%s | ${siteConfig.name}`,

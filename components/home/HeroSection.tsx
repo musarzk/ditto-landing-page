@@ -12,7 +12,7 @@ export function HeroSection({ locations }: { locations: string[] }) {
       <div className="relative overflow-hidden bg-navy-900 text-white">
         <HeroImageCarousel />
         <div
-          className="pointer-events-none absolute inset-0 bg-navy-950/65 md:bg-gradient-to-r md:from-navy-950/75 md:via-navy-900/45 md:to-navy-950/10"
+          className="pointer-events-none absolute inset-0 bg-navy-950/55 md:bg-gradient-to-r md:from-navy-950/75 md:via-navy-900/45 md:to-navy-950/10"
           aria-hidden="true"
         />
 
