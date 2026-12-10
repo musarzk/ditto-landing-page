@@ -34,7 +34,21 @@ const slideInterval = 6500;
 
 export function HeroImageCarousel() {
   const [activeIndex, setActiveIndex] = useState(0);
+  const [isDesktop, setIsDesktop] = useState(false);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(min-width: 768px)");
+    const updateViewport = () => {
+      setIsDesktop(mediaQuery.matches);
+      if (!mediaQuery.matches) setActiveIndex(0);
+    };
+
+    updateViewport();
+    mediaQuery.addEventListener("change", updateViewport);
+
+    return () => mediaQuery.removeEventListener("change", updateViewport);
+  }, []);
 
   useEffect(() => {
     const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -47,14 +61,14 @@ export function HeroImageCarousel() {
   }, []);
 
   useEffect(() => {
-    if (prefersReducedMotion) return;
+    if (!isDesktop || prefersReducedMotion) return;
 
     const timeoutId = window.setTimeout(() => {
       setActiveIndex((index) => (index + 1) % heroSlides.length);
     }, slideInterval);
 
     return () => window.clearTimeout(timeoutId);
-  }, [activeIndex, prefersReducedMotion]);
+  }, [activeIndex, isDesktop, prefersReducedMotion]);
 
   return (
     <div
@@ -85,7 +99,7 @@ export function HeroImageCarousel() {
                 fill
                 priority={index === 0}
                 sizes="100vw"
-                className="object-cover object-center"
+                className="origin-left scale-[1.4] object-cover object-left transition-transform duration-700 md:origin-center md:scale-100 md:object-center"
               />
             </div>
           );

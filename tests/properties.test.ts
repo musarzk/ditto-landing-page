@@ -41,7 +41,7 @@ describe("Property Inventory & Schema Validation", () => {
 
     expect(publishedSlugs).toEqual([
       "amazon-heights-1-airport-road",
-      "dittoville-garden-gidan-dabo",
+      "dittoville-garden-filin-dabo",
       "dittoville-guzape",
       "dittoville-luxury-apartments-lokogoma",
       "dittoville-terrace-apartments",
