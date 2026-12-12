@@ -3,6 +3,7 @@ import {
   Building2,
   CheckCircle2,
   CreditCard,
+  Download,
   Layers,
   MapPin,
   Maximize2,
@@ -13,11 +14,15 @@ import {
 import { Badge } from "@/components/ui/Badge";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { PropertyGallery } from "@/components/properties/PropertyGallery";
+import { PropertyPaymentPlans } from "@/components/properties/PropertyPaymentPlans";
+import { getPaymentPlanCollection } from "@/data/payment-plans";
+import { getPropertyBrochurePath } from "@/data/property-brochures";
 import { siteConfig } from "@/lib/config/site";
 import {
   buildTelUrl,
   buildWhatsAppEnquiryUrl,
   formatPropertyPrice,
+  getPropertyPricing,
 } from "@/lib/utils";
 import {
   AVAILABILITY_LABELS,
@@ -39,7 +44,21 @@ const statusBadgeVariant: Record<
 export function PropertyDetails({ property }: { property: Property }) {
   const whatsappUrl = buildWhatsAppEnquiryUrl(property.name, property.location);
   const telUrl = buildTelUrl();
-  const formattedPrice = formatPropertyPrice(property.price, property.currency);
+  const { hasDiscount, displayPrice } = getPropertyPricing(
+    property.price,
+    property.discount
+  );
+  const formattedPrice = formatPropertyPrice(
+    displayPrice,
+    property.currency
+  );
+  const originalPrice = formatPropertyPrice(property.price, property.currency);
+  const brochurePdfPath = getPropertyBrochurePath(property.slug);
+  const printableBrochurePath = `/properties/${property.slug}/brochure`;
+  const paymentPlanCollection = getPaymentPlanCollection(
+    property.slug,
+    property.paymentPlans
+  );
 
   const specs = [
     {
@@ -126,11 +145,47 @@ export function PropertyDetails({ property }: { property: Property }) {
 
           <div className="rounded-xl border border-lightgrey-border bg-lightgrey px-5 py-4 lg:min-w-[260px] lg:text-right">
             <span className="block text-[11px] font-bold uppercase tracking-wider text-charcoal-subtle">
-              Approved Price
+              {hasDiscount ? "Promotional Price" : "Approved Price"}
             </span>
-            <p className="mt-1 font-heading text-2xl font-bold text-navy">
+            {hasDiscount && (
+              <p className="mt-1 text-sm font-medium text-charcoal-subtle line-through">
+                {originalPrice}
+              </p>
+            )}
+            <p className="mt-1 font-heading text-2xl font-extrabold text-navy">
               {formattedPrice}
             </p>
+            {hasDiscount && (
+              <Badge variant="neutral" className="mt-2">
+                Promotional offer
+              </Badge>
+            )}
+            {brochurePdfPath ? (
+              <div className="mt-3 flex flex-col gap-2">
+                <a
+                  href={brochurePdfPath}
+                  download
+                  className="inline-flex items-center justify-center gap-2 rounded-md border border-navy bg-white px-4 py-2 text-sm font-semibold text-navy transition-colors hover:bg-navy hover:text-white"
+                >
+                  <Download className="h-4 w-4" aria-hidden="true" />
+                  Download PDF Brochure
+                </a>
+                <Link
+                  href={printableBrochurePath}
+                  className="text-center text-xs font-semibold text-navy underline underline-offset-2"
+                >
+                  View printable version
+                </Link>
+              </div>
+            ) : (
+              <Link
+                href={printableBrochurePath}
+                className="mt-3 inline-flex items-center justify-center gap-2 rounded-md border border-navy bg-white px-4 py-2 text-sm font-semibold text-navy transition-colors hover:bg-navy hover:text-white"
+              >
+                <Download className="h-4 w-4" aria-hidden="true" />
+                Prepare Brochure PDF
+              </Link>
+            )}
           </div>
         </header>
 
@@ -229,7 +284,7 @@ export function PropertyDetails({ property }: { property: Property }) {
                     className="mt-0.5 h-5 w-5 shrink-0 text-coolblue"
                     aria-hidden="true"
                   />
-                  <div>
+                  <div className="min-w-0 flex-1">
                     <h2
                       id="payment-heading"
                       className="font-heading text-lg font-bold text-navy"
@@ -238,10 +293,14 @@ export function PropertyDetails({ property }: { property: Property }) {
                     </h2>
                     <p className="mt-1.5 text-sm leading-relaxed text-charcoal-muted">
                       {property.paymentInfo ??
+                        paymentPlanCollection?.description ??
                         "Approved payment structures, plot/unit pricing, and official commercial terms are issued directly by Ditto Group representatives upon enquiry."}
                     </p>
                   </div>
                 </div>
+                {paymentPlanCollection && (
+                  <PropertyPaymentPlans collection={paymentPlanCollection} />
+                )}
               </div>
             </section>
           </div>

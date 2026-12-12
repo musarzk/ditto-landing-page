@@ -48,6 +48,15 @@ export const propertyImageSchema = z.object({
   isPlaceholder: z.boolean().optional(),
 });
 
+const propertyPaymentPlanSchema = z.object({
+  title: z.string().trim().min(1),
+  savingsPercent: z.number().positive().max(100),
+  depositPercent: z.number().positive().max(100).nullable(),
+  durationMonths: z.number().int().positive().nullable(),
+  paymentMethod: z.enum(["INSTALLMENTS", "OUTRIGHT"]),
+  conditions: z.array(z.string().trim().min(1)),
+});
+
 export const propertySchema = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
@@ -62,6 +71,7 @@ export const propertySchema = z.object({
   propertyType: z.string().min(1),
   location: z.string().min(1),
   price: z.number().nonnegative().nullable(),
+  discount: z.number().positive().nullable(),
   currency: z.string().min(3).max(5).default("NGN"),
   landSize: z.string().nullable(),
   floorArea: z.string().nullable(),
@@ -69,6 +79,7 @@ export const propertySchema = z.object({
   developmentStatus: developmentStatusSchema,
   features: z.array(z.string()),
   paymentInfo: z.string().nullable(),
+  paymentPlans: z.array(propertyPaymentPlanSchema),
   images: z.array(propertyImageSchema).min(1),
   featured: z.boolean(),
   published: z.boolean(),
@@ -76,6 +87,17 @@ export const propertySchema = z.object({
   seoDescription: z.string().nullable(),
   createdAt: z.string(),
   updatedAt: z.string(),
+}).superRefine((property, ctx) => {
+  if (
+    property.discount !== null &&
+    (property.price === null || property.discount >= property.price)
+  ) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["discount"],
+      message: "Discounted price must be lower than the approved price",
+    });
+  }
 });
 
 const optionalPriceField = z.preprocess((val) => {

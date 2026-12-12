@@ -28,6 +28,7 @@ interface PrismaPropertyRow {
   propertyType: string;
   location: string;
   price: number | null;
+  discount: number | null;
   currency: string;
   landSize: string | null;
   floorArea: string | null;
@@ -35,6 +36,7 @@ interface PrismaPropertyRow {
   developmentStatus: string;
   features: string[];
   paymentInfo: string | null;
+  paymentPlans: unknown;
   featured: boolean;
   published: boolean;
   seoTitle: string | null;
@@ -98,6 +100,42 @@ function getPrismaClient(): TypedPrismaClient {
 }
 
 function mapPrismaProperty(record: PrismaPropertyRow): Property {
+  const paymentPlans = Array.isArray(record.paymentPlans)
+    ? record.paymentPlans.filter(
+        (
+          plan
+        ): plan is {
+          title: string;
+          savingsPercent: number;
+          depositPercent: number | null;
+          durationMonths: number | null;
+          paymentMethod: "INSTALLMENTS" | "OUTRIGHT";
+          conditions: string[];
+        } =>
+          typeof plan === "object" &&
+          plan !== null &&
+          "title" in plan &&
+          typeof plan.title === "string" &&
+          "savingsPercent" in plan &&
+          typeof plan.savingsPercent === "number" &&
+          "depositPercent" in plan &&
+          (typeof plan.depositPercent === "number" ||
+            plan.depositPercent === null) &&
+          "durationMonths" in plan &&
+          (typeof plan.durationMonths === "number" ||
+            plan.durationMonths === null) &&
+          "paymentMethod" in plan &&
+          (plan.paymentMethod === "INSTALLMENTS" ||
+            plan.paymentMethod === "OUTRIGHT") &&
+          "conditions" in plan &&
+          Array.isArray(plan.conditions) &&
+          plan.conditions.every(
+            (condition: unknown): condition is string =>
+              typeof condition === "string"
+          )
+      )
+    : [];
+
   return {
     id: record.id,
     name: record.name,
@@ -109,6 +147,7 @@ function mapPrismaProperty(record: PrismaPropertyRow): Property {
     propertyType: record.propertyType,
     location: record.location,
     price: record.price,
+    discount: record.discount,
     currency: record.currency,
     landSize: record.landSize,
     floorArea: record.floorArea,
@@ -116,6 +155,7 @@ function mapPrismaProperty(record: PrismaPropertyRow): Property {
     developmentStatus: record.developmentStatus as DevelopmentStatus,
     features: record.features,
     paymentInfo: record.paymentInfo,
+    paymentPlans,
     images: [...record.images]
       .sort((a, b) => a.displayOrder - b.displayOrder)
       .map((img) => ({

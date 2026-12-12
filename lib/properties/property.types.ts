@@ -27,6 +27,21 @@ export interface PropertyImage {
   isPlaceholder?: boolean;
 }
 
+export interface PropertyPaymentPlan {
+  title: string;
+  savingsPercent: number;
+  depositPercent: number | null;
+  durationMonths: number | null;
+  paymentMethod: "INSTALLMENTS" | "OUTRIGHT";
+  conditions: string[];
+}
+
+export interface PropertyPaymentPlanCollection {
+  heading: string;
+  description: string;
+  plans: PropertyPaymentPlan[];
+}
+
 export interface Property {
   id: string;
   name: string;
@@ -38,6 +53,8 @@ export interface Property {
   propertyType: string;
   location: string;
   price: number | null;
+  /** Final promotional price, not a discount percentage. */
+  discount: number | null;
   currency: string;
   landSize: string | null;
   floorArea: string | null;
@@ -45,6 +62,7 @@ export interface Property {
   developmentStatus: DevelopmentStatus;
   features: string[];
   paymentInfo: string | null;
+  paymentPlans: PropertyPaymentPlan[];
   images: PropertyImage[];
   featured: boolean;
   published: boolean;

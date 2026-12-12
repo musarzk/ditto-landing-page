@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { initialProperties } from "@/data/properties";
+import { getPaymentPlanCollection } from "@/data/payment-plans";
 import {
   filterAndPaginateProperties,
   buildSearchQueryString,
@@ -22,6 +23,7 @@ import {
   buildWhatsAppEnquiryMessage,
   buildWhatsAppEnquiryUrl,
   formatPropertyPrice,
+  getPropertyPricing,
 } from "@/lib/utils";
 import type { Property } from "@/lib/properties/property.types";
 
@@ -31,6 +33,36 @@ describe("Property Inventory & Schema Validation", () => {
       const result = propertySchema.safeParse(property);
       expect(result.success, `Invalid property ${property.slug}`).toBe(true);
     }
+  });
+
+  it("accepts a lower promotional price and approved payment-plan cards", () => {
+    const property = initialProperties[0]!;
+    const result = propertySchema.safeParse({
+      ...property,
+      discount: 60_000_000,
+      paymentPlans: [
+        {
+          title: "3 Plots",
+          savingsPercent: 25,
+          depositPercent: 50,
+          durationMonths: 3,
+          paymentMethod: "INSTALLMENTS",
+          conditions: ["50% initial deposit", "3 months payment plan"],
+        },
+      ],
+    });
+
+    expect(result.success).toBe(true);
+  });
+
+  it("rejects promotional prices that are not below the approved price", () => {
+    const property = initialProperties[0]!;
+    const result = propertySchema.safeParse({
+      ...property,
+      discount: property.price,
+    });
+
+    expect(result.success).toBe(false);
   });
 
   it("includes the current published property inventory", () => {
@@ -70,6 +102,48 @@ describe("Property Inventory & Schema Validation", () => {
       );
       expect(existsSync(imagePath), image.imageUrl).toBe(true);
     }
+  });
+});
+
+describe("Property promotional pricing", () => {
+  it("uses a valid discounted price and ignores invalid promotional values", () => {
+    expect(getPropertyPricing(75_000_000, 60_000_000)).toEqual({
+      hasDiscount: true,
+      displayPrice: 60_000_000,
+    });
+    expect(getPropertyPricing(75_000_000, 75_000_000)).toEqual({
+      hasDiscount: false,
+      displayPrice: 75_000_000,
+    });
+    expect(getPropertyPricing(75_000_000, 80_000_000)).toEqual({
+      hasDiscount: false,
+      displayPrice: 75_000_000,
+    });
+    expect(getPropertyPricing(null, 60_000_000)).toEqual({
+      hasDiscount: false,
+      displayPrice: null,
+    });
+  });
+});
+
+describe("Property payment-plan data", () => {
+  it("provides the extracted plan tiers only for the configured property", () => {
+    const collection = getPaymentPlanCollection(
+      "dittoville-terrace-apartments"
+    );
+
+    expect(collection?.plans.map((plan) => plan.savingsPercent)).toEqual([
+      15, 25, 35, 50,
+    ]);
+    expect(collection?.plans.map((plan) => plan.title)).toEqual([
+      "2 Plots",
+      "3 Plots",
+      "5 Plots",
+      "7 Plots",
+    ]);
+    expect(
+      getPaymentPlanCollection("dittoville-luxury-apartments-lokogoma")
+    ).toBeNull();
   });
 });
 

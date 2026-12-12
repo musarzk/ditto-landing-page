@@ -27,6 +27,19 @@ export function formatPropertyPrice(
   }
 }
 
+export function getPropertyPricing(
+  price: number | null,
+  discount: number | null
+) {
+  const hasDiscount =
+    price !== null && discount !== null && discount > 0 && discount < price;
+
+  return {
+    hasDiscount,
+    displayPrice: hasDiscount ? discount : price,
+  };
+}
+
 export function sanitizePhoneForLink(phone: string): string {
   return phone.replace(/[^\d+]/g, "");
 }

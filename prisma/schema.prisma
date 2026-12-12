@@ -42,6 +42,7 @@ model Property {
   propertyType       String
   location           String
   price              Float?
+  discount           Float?
   currency           String             @default("NGN")
   landSize           String?
   floorArea          String?
@@ -49,6 +50,7 @@ model Property {
   developmentStatus  DevelopmentStatus  @default(PENDING_VERIFICATION)
   features           String[]
   paymentInfo        String?
+  paymentPlans       Json               @default("[]")
   featured           Boolean            @default(false)
   published          Boolean            @default(false)
   seoTitle           String?

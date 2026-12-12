@@ -1,4 +1,4 @@
-import { PrismaClient } from "@prisma/client";
+import { Prisma, PrismaClient } from "@prisma/client";
 import { initialProperties } from "../data/properties";
 
 const prisma = new PrismaClient();
@@ -18,6 +18,7 @@ async function main() {
         propertyType: property.propertyType,
         location: property.location,
         price: property.price,
+        discount: property.discount,
         currency: property.currency,
         landSize: property.landSize,
         floorArea: property.floorArea,
@@ -25,6 +26,16 @@ async function main() {
         developmentStatus: property.developmentStatus,
         features: property.features,
         paymentInfo: property.paymentInfo,
+        paymentPlans: property.paymentPlans.map(
+          (plan): Prisma.InputJsonObject => ({
+            title: plan.title,
+            savingsPercent: plan.savingsPercent,
+            depositPercent: plan.depositPercent,
+            durationMonths: plan.durationMonths,
+            paymentMethod: plan.paymentMethod,
+            conditions: plan.conditions,
+          })
+        ),
         featured: property.featured,
         published: property.published,
         seoTitle: property.seoTitle,
@@ -41,6 +52,7 @@ async function main() {
         propertyType: property.propertyType,
         location: property.location,
         price: property.price,
+        discount: property.discount,
         currency: property.currency,
         landSize: property.landSize,
         floorArea: property.floorArea,
@@ -48,6 +60,16 @@ async function main() {
         developmentStatus: property.developmentStatus,
         features: property.features,
         paymentInfo: property.paymentInfo,
+        paymentPlans: property.paymentPlans.map(
+          (plan): Prisma.InputJsonObject => ({
+            title: plan.title,
+            savingsPercent: plan.savingsPercent,
+            depositPercent: plan.depositPercent,
+            durationMonths: plan.durationMonths,
+            paymentMethod: plan.paymentMethod,
+            conditions: plan.conditions,
+          })
+        ),
         featured: property.featured,
         published: property.published,
         seoTitle: property.seoTitle,

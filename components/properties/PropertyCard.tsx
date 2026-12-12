@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, MapPin, Maximize2 } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
-import { formatPropertyPrice } from "@/lib/utils";
+import { formatPropertyPrice, getPropertyPricing } from "@/lib/utils";
 import {
   AVAILABILITY_LABELS,
   CATEGORY_LABELS,
@@ -23,6 +23,10 @@ export function PropertyCard({ property }: { property: Property }) {
   const coverImage = property.images[0];
   const sizeDisplay =
     property.landSize || property.floorArea || "Size on enquiry";
+  const { hasDiscount, displayPrice } = getPropertyPricing(
+    property.price,
+    property.discount
+  );
 
   return (
     <article className="group flex h-full flex-col overflow-hidden rounded-xl border border-lightgrey-border bg-white shadow-card transition-all duration-300 hover:-translate-y-1 hover:shadow-card-hover">
@@ -43,6 +47,7 @@ export function PropertyCard({ property }: { property: Property }) {
           <Badge variant={statusBadgeVariant[property.availabilityStatus]}>
             {AVAILABILITY_LABELS[property.availabilityStatus]}
           </Badge>
+          {hasDiscount && <Badge variant="neutral">Promo price</Badge>}
         </div>
         {coverImage?.isPlaceholder && (
           <div className="absolute inset-x-0 bottom-0 bg-navy-950 px-4 py-2.5">
@@ -81,8 +86,16 @@ export function PropertyCard({ property }: { property: Property }) {
               <span className="block text-[10px] font-semibold uppercase tracking-wider text-charcoal-subtle">
                 Price
               </span>
-              <span className="font-heading text-base text-[30px]  font-bold text-navy-dark">
-                {formatPropertyPrice(property.price, property.currency)}
+              {hasDiscount && (
+                <span className="block text-xs font-medium text-charcoal-subtle line-through">
+                  {formatPropertyPrice(property.price, property.currency)}
+                </span>
+              )}
+              <span className="font-heading text-base text-[30px] font-extrabold text-navy-dark">
+                {formatPropertyPrice(
+                  displayPrice,
+                  property.currency
+                )}
               </span>
             </div>
 

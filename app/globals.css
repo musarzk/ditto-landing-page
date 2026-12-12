@@ -215,3 +215,34 @@ html.dark textarea::placeholder {
     padding-right: 3.25rem;
   }
 }
+
+@page {
+  size: A4;
+  margin: 14mm;
+}
+
+@media print {
+  body:has(.property-brochure-page) {
+    display: block;
+    background: #fff !important;
+  }
+
+  body:has(.property-brochure-page)::after,
+  body:has(.property-brochure-page) > header,
+  body:has(.property-brochure-page) > footer {
+    display: none !important;
+  }
+
+  .property-brochure-page {
+    width: 100%;
+    max-width: none !important;
+    overflow: visible !important;
+    color: #17212b;
+  }
+
+  .property-brochure-page section,
+  .property-brochure-page li,
+  .property-brochure-page header {
+    break-inside: avoid;
+  }
+}

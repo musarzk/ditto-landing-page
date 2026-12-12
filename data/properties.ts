@@ -26,6 +26,7 @@ export const initialProperties: Property[] = [
     propertyType: "Land & Residential Plots",
     location: "Dawaki, Abuja",
     price: 75000000,
+    discount: 60000000,
     currency: "NGN",
     landSize: null,
     floorArea: null,
@@ -33,6 +34,7 @@ export const initialProperties: Property[] = [
     developmentStatus: "ONGOING",
     features: [],
     paymentInfo: null,
+    paymentPlans: [],
     images: [
       {
         id: "img-dittoville-1",
@@ -75,6 +77,7 @@ export const initialProperties: Property[] = [
     propertyType: "Land & Residential Plots",
     location: "Lokogoma, Abuja",
     price: 80000000,
+    discount: null,
     currency: "NGN",
     landSize: null,
     floorArea: null,
@@ -82,6 +85,7 @@ export const initialProperties: Property[] = [
     developmentStatus: "SERVICED_PLOTS",
     features: [],
     paymentInfo: null,
+    paymentPlans: [],
     images: [
       {
         id: "img-lokogoma-1",
@@ -115,6 +119,7 @@ export const initialProperties: Property[] = [
     propertyType: "Terraces & Apartments",
     location: "Kaura, Abuja",
     price: 80000000,
+    discount: null,
     currency: "NGN",
     landSize: null,
     floorArea: null,
@@ -122,6 +127,7 @@ export const initialProperties: Property[] = [
     developmentStatus: "ONGOING",
     features: [],
     paymentInfo: null,
+    paymentPlans: [],
     images: [
       {
         id: "img-dittoville-kaura-1",
@@ -165,6 +171,7 @@ export const initialProperties: Property[] = [
     propertyType: "Apartments",
     location: "Guzape, Abuja",
     price: 300000000,
+    discount: null,
     currency: "NGN",
     landSize: null,
     floorArea: null,
@@ -172,6 +179,7 @@ export const initialProperties: Property[] = [
     developmentStatus: "ONGOING",
     features: [],
     paymentInfo: null,
+    paymentPlans: [],
     images: [
       {
         id: "img-dittovilleguzape1",
@@ -219,6 +227,7 @@ export const initialProperties: Property[] = [
     propertyType: "Residential Homes",
     location: "Filin Dabo, Abuja",
     price: null,
+    discount: null,
     currency: "NGN",
     landSize: null,
     floorArea: null,
@@ -226,6 +235,7 @@ export const initialProperties: Property[] = [
     developmentStatus: "ONGOING",
     features: [],
     paymentInfo: null,
+    paymentPlans: [],
     images: [
       {
         id: "img-dittoville-garden-filin-dabo-1",
@@ -271,6 +281,7 @@ export const initialProperties: Property[] = [
     propertyType: "Residential Development",
     location: "Kuje, Abuja",
     price: null,
+    discount: null,
     currency: "NGN",
     landSize: null,
     floorArea: null,
@@ -278,6 +289,7 @@ export const initialProperties: Property[] = [
     developmentStatus: "LONG_TERM_INVESTMENT",
     features: [],
     paymentInfo: null,
+    paymentPlans: [],
     images: [
       {
         id: "img-gidanhutu-1",
