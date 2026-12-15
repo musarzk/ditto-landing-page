@@ -1,4 +1,4 @@
-import { PrismaClient } from "@prisma/client";
+import { prisma } from "@/lib/prisma";
 import type {
   AvailabilityStatus,
   DevelopmentStatus,
@@ -86,17 +86,8 @@ interface TypedPrismaClient {
   property: PropertyDelegate;
 }
 
-declare global {
-  var __dittoPrismaClient: PrismaClient | undefined;
-}
-
 function getPrismaClient(): TypedPrismaClient {
-  if (!globalThis.__dittoPrismaClient) {
-    globalThis.__dittoPrismaClient = new PrismaClient({
-      log: process.env.NODE_ENV === "development" ? ["warn", "error"] : ["error"],
-    });
-  }
-  return globalThis.__dittoPrismaClient as unknown as TypedPrismaClient;
+  return prisma as unknown as TypedPrismaClient;
 }
 
 function mapPrismaProperty(record: PrismaPropertyRow): Property {

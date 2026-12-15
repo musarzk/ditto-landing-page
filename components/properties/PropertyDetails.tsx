@@ -183,7 +183,7 @@ export function PropertyDetails({ property }: { property: Property }) {
                 className="mt-3 inline-flex items-center justify-center gap-2 rounded-md border border-navy bg-white px-4 py-2 text-sm font-semibold text-navy transition-colors hover:bg-navy hover:text-white"
               >
                 <Download className="h-4 w-4" aria-hidden="true" />
-                Prepare Brochure PDF
+                Get Brochure PDF
               </Link>
             )}
           </div>
@@ -307,7 +307,7 @@ export function PropertyDetails({ property }: { property: Property }) {
 
           {/* Right column: Enquiry CTA Sidebar */}
           <aside className="lg:col-span-4">
-            <div className="sticky top-28 rounded-2xl border border-lightgrey-border bg-white p-6 shadow-panel">
+            <div className="sticky top-28 rounded-2xl border border-lightgrey-border bg-white p-5 shadow-panel">
               <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-coolblue">
                 Direct Property Enquiry
               </span>
@@ -319,34 +319,45 @@ export function PropertyDetails({ property }: { property: Property }) {
                 current unit availability, and documentation details.
               </p>
 
-              <div className="mt-6 space-y-3">
-                <a
-                  href={whatsappUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-md bg-[#128C7E] px-5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-[#0e7267]"
+              <div className="mt-4 space-y-3">
+                <Link
+                  href={`/contact?property=${encodeURIComponent(property.slug)}`}
+                  className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-md bg-navy px-5 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-navy-900 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coolblue focus-visible:ring-offset-2"
                 >
-                  <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                  Enquire on WhatsApp
-                </a>
+                  Send Enquiry
+                </Link>
 
-                {telUrl ? (
+                <div className="grid grid-cols-2 gap-3">
                   <a
-                    href={telUrl}
-                    className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-md border border-navy bg-white px-5 text-sm font-semibold text-navy transition-colors hover:bg-navy hover:text-white"
+                    href={whatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Enquire about ${property.name} on WhatsApp`}
+                    className="inline-flex h-12 w-full items-center justify-center gap-1.5 rounded-md bg-[#128C7E] px-2 text-xs font-semibold text-white shadow-sm transition-all hover:bg-[#0e7267] sm:text-sm"
                   >
-                    <Phone className="h-4 w-4" aria-hidden="true" />
-                    Call {siteConfig.contact.phoneNumber}
+                    <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                    WhatsApp
                   </a>
-                ) : (
-                  <Link
-                    href="/#contact"
-                    className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-md border border-lightgrey-border bg-lightgrey px-5 text-sm font-semibold text-navy transition-colors hover:border-navy"
-                  >
-                    <Phone className="h-4 w-4 text-coolblue" aria-hidden="true" />
-                    Telephone Contact Details
-                  </Link>
-                )}
+
+                  {telUrl ? (
+                    <a
+                      href={telUrl}
+                      aria-label={`Call ${siteConfig.contact.phoneNumber}`}
+                      className="inline-flex h-12 w-full items-center justify-center gap-1.5 rounded-md border border-navy bg-white px-2 text-xs font-semibold text-navy transition-colors hover:bg-navy hover:text-white sm:text-sm"
+                    >
+                      <Phone className="h-4 w-4" aria-hidden="true" />
+                      Call
+                    </a>
+                  ) : (
+                    <Link
+                      href="/#contact"
+                      className="inline-flex h-12 w-full items-center justify-center gap-1.5 rounded-md border border-lightgrey-border bg-lightgrey px-2 text-xs font-semibold text-navy transition-colors hover:border-navy sm:text-sm"
+                    >
+                      <Phone className="h-4 w-4 text-coolblue" aria-hidden="true" />
+                      Phone details
+                    </Link>
+                  )}
+                </div>
               </div>
 
               <div className="mt-6 space-y-2 border-t border-lightgrey-border pt-5 text-xs text-charcoal-muted">

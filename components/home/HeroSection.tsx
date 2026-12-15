@@ -1,12 +1,10 @@
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ContactTeamDialogTrigger } from "@/components/contact/ContactTeamDialogTrigger";
 import { HomeSearch } from "@/components/home/HomeSearch";
 import { HeroImageCarousel } from "@/components/home/HeroImageCarousel";
-import { buildWhatsAppEnquiryUrl } from "@/lib/utils";
 
 export function HeroSection({ locations }: { locations: string[] }) {
-  const whatsappUrl = buildWhatsAppEnquiryUrl();
-
   return (
     <section className="relative bg-white pb-6 md:pb-8">
       <div className="relative overflow-hidden bg-navy-900 text-white">
@@ -42,15 +40,12 @@ export function HeroSection({ locations }: { locations: string[] }) {
                 Explore Properties
                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
               </Link>
-              <a
-                href={whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
+              <ContactTeamDialogTrigger
                 className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-md border border-white/35 bg-white/10 px-5 text-sm font-semibold text-white backdrop-blur-sm transition-all hover:bg-white/20 sm:w-auto"
               >
                 Contact Our Team
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </a>
+              </ContactTeamDialogTrigger>
             </div>
           </div>
         </div>

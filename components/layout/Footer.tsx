@@ -79,6 +79,14 @@ export function Footer() {
                   Developments
                 </Link>
               </li>
+              <li>
+                <Link
+                  href="/contact"
+                  className="transition-colors hover:text-white"
+                >
+                  Send an Enquiry
+                </Link>
+              </li>
             </ul>
           </div>
 

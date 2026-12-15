@@ -31,6 +31,14 @@ enum DevelopmentStatus {
   PENDING_VERIFICATION
 }
 
+enum LeadStatus {
+  NEW
+  CONTACTED
+  QUALIFIED
+  CONVERTED
+  LOST
+}
+
 model Property {
   id                 String             @id @default(cuid())
   name               String
@@ -66,6 +74,45 @@ model Property {
   @@index([availabilityStatus])
   @@index([price])
   @@index([published])
+}
+
+model Lead {
+  id                 String     @id @default(cuid())
+  name               String
+  email              String?
+  emailNormalized    String?
+  phone              String
+  phoneNormalized    String
+  propertyOfInterest String     @default("General enquiry / not specified")
+  message            String?
+  status             LeadStatus @default(NEW)
+  assignedTo         String?
+  possibleDuplicate  Boolean    @default(false)
+  referralCode       String?
+  referrerName       String?
+  referrerPhone      String?
+  source             String     @default("website")
+  landingPage        String?
+  utmSource          String?
+  utmMedium          String?
+  utmCampaign        String?
+  consentAt          DateTime
+  createdAt          DateTime   @default(now())
+  updatedAt          DateTime   @updatedAt
+
+  @@index([createdAt])
+  @@index([status, createdAt])
+  @@index([referralCode])
+  @@index([phoneNormalized])
+  @@index([emailNormalized])
+}
+
+model LeadSubmissionLimit {
+  key       String   @id
+  count     Int      @default(0)
+  expiresAt DateTime
+
+  @@index([expiresAt])
 }
 
 model PropertyImage {

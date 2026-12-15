@@ -71,6 +71,56 @@ Edit `data/properties.ts`. Every record is validated against `propertySchema` (`
 - Configure environment variables from `.env.example` (`NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_WHATSAPP_NUMBER`, `NEXT_PUBLIC_CONTACT_PHONE`, `DATABASE_URL`, etc.).
 - `vercel.json` runs `prisma generate && next build` automatically.
 
+## Contact, Referral & Lead Management
+
+For setup, page-by-page test instructions, and deployment checks, see
+[Contact Management Setup and Testing](./docs/contact-management-setup-and-testing.md).
+
+The public enquiry form is available at `/contact`. It requires name,
+email, phone, and a published property (or the general-enquiry option), with
+optional referral code and message. Referral links can use
+`/contact?ref=REFERRAL_CODE&utm_source=partner&utm_medium=referral&utm_campaign=spring`.
+Submissions record contact details, consent time, referral and UTM attribution,
+and flag possible repeat enquiries without discarding them. Leads are stored
+only in PostgreSQL; there is no local-file fallback for personal information.
+
+The protected single-admin dashboard is at `/admin/leads`. It supports searching,
+status updates, assignment, and CSV export (up to 10,000 newest matching leads).
+Admin credentials are server-only environment variables and must not use a
+`NEXT_PUBLIC_` prefix.
+
+Before enabling the feature:
+
+1. Provision PostgreSQL and configure `DATABASE_URL` in the local environment
+   and hosting provider.
+2. Set `CONTACT_ADMIN_USERNAME` and a strong `CONTACT_ADMIN_PASSWORD`.
+3. Generate a signing/rate-limit secret locally and set it as
+   `CONTACT_SESSION_SECRET` (minimum 32 characters). For example:
+   ```bash
+   node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
+   ```
+4. Apply the Prisma schema and generate the client:
+   ```bash
+   npx prisma db push
+   npm run db:generate
+   ```
+5. Ensure the hosting proxy supplies a trustworthy `x-real-ip` header. The
+   database-backed limiter allows five public submissions and five admin
+   sign-in attempts per IP per hour.
+
+No database migration, deployment, or environment configuration is performed
+by this change. The form returns an explicit unavailable response until the
+database and contact authentication settings are configured.
+
+Configure database-provider backups under the company’s approved retention
+policy and test a restore to a non-production database before launch. Treat
+downloaded CSV exports as sensitive contact data.
+
+Before launch, have the company approve a complete privacy notice, retention
+period, and data access/deletion process. The form currently records explicit
+permission to respond to the enquiry, but this implementation does not invent
+those legal policies or automatically purge lead records.
+
 ## Deployment (cPanel Node.js App)
 
 This application uses dynamic Next.js routes and must run as a Node.js application; uploading it as a static site will not work.
