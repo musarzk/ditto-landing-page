@@ -8,7 +8,7 @@ import { CATEGORY_LABELS, type PropertyCategory } from "@/lib/properties/propert
 const footerCategories: PropertyCategory[] = [
   "LAND_AND_PLOTS",
   "HOUSES",
-  "SEMI_FINISHED",
+  "PRE_FINISHED",
   "APARTMENTS",
   "TERRACES",
   "DEVELOPMENTS",

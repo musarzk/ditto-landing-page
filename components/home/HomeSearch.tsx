@@ -15,7 +15,7 @@ import {
 const categories: PropertyCategory[] = [
   "LAND_AND_PLOTS",
   "HOUSES",
-  "SEMI_FINISHED",
+  "PRE_FINISHED",
   "APARTMENTS",
   "TERRACES",
   "DEVELOPMENTS",

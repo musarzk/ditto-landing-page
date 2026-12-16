@@ -1,15 +1,18 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
+import { cn } from "@/lib/utils";
 
 interface PropertyCardRevealProps {
   children: ReactNode;
   delay: number;
+  className?: string;
 }
 
 export function PropertyCardReveal({
   children,
   delay,
+  className,
 }: PropertyCardRevealProps) {
   const ref = useRef<HTMLDivElement>(null);
 
@@ -84,7 +87,7 @@ export function PropertyCardReveal({
   }, [delay]);
 
   return (
-    <div ref={ref} className="h-full" data-card-reveal="">
+    <div ref={ref} className={cn("h-full", className)} data-card-reveal="">
       {children}
     </div>
   );

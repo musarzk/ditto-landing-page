@@ -3,7 +3,7 @@ import { z } from "zod";
 export const propertyCategorySchema = z.enum([
   "LAND_AND_PLOTS",
   "HOUSES",
-  "SEMI_FINISHED",
+  "PRE_FINISHED",
   "APARTMENTS",
   "TERRACES",
   "DEVELOPMENTS",
@@ -45,8 +45,26 @@ export const propertyImageSchema = z.object({
   imageUrl: z.string().min(1),
   altText: z.string().min(1),
   displayOrder: z.number().int().nonnegative(),
-  isPlaceholder: z.boolean().optional(),
+  isPlaceholder: z.boolean().default(false),
 });
+
+export const propertyPriceOptionSchema = z
+  .object({
+    label: z.string().trim().min(1).nullable(),
+    price: z.number().nonnegative(),
+    discount: z.number().positive().nullable(),
+  })
+  .superRefine((option, ctx) => {
+    if (option.discount !== null && option.discount >= option.price) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["discount"],
+        message: "Promotional price must be lower than the listed price",
+      });
+    }
+  });
+
+export const propertyPriceOptionsSchema = z.array(propertyPriceOptionSchema);
 
 const propertyPaymentPlanSchema = z.object({
   title: z.string().trim().min(1),
@@ -72,6 +90,7 @@ export const propertySchema = z.object({
   location: z.string().min(1),
   price: z.number().nonnegative().nullable(),
   discount: z.number().positive().nullable(),
+  priceOptions: propertyPriceOptionsSchema,
   currency: z.string().min(3).max(5).default("NGN"),
   landSize: z.string().nullable(),
   floorArea: z.string().nullable(),
@@ -96,6 +115,19 @@ export const propertySchema = z.object({
       code: z.ZodIssueCode.custom,
       path: ["discount"],
       message: "Discounted price must be lower than the approved price",
+    });
+  }
+
+  const primaryPriceOption = property.priceOptions[0];
+  if (
+    primaryPriceOption &&
+    (property.price !== primaryPriceOption.price ||
+      property.discount !== primaryPriceOption.discount)
+  ) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["priceOptions", 0],
+      message: "The first price option must match the property's primary price",
     });
   }
 });

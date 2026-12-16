@@ -47,22 +47,25 @@ Production-ready Next.js App Router application for **Ditto Group**, refactored 
 ### Local Inventory Mode (Default when `DATABASE_URL` is unset)
 Edit `data/properties.ts`. Every record is validated against `propertySchema` (`lib/properties/property.schema.ts`).
 - Leave `price: null` when verified pricing is unavailable (renders `"Contact for Price"`).
+- Use `priceOptions` for multiple labeled price pairs, for example `[{ label: "Option 1", price: 75000000, discount: 60000000 }, { label: "Option 2", price: 120000000, discount: 100000000 }]`. Keep `price` and `discount` synchronized with the first option; property filters and sorting use that primary price. A `discount` is the final promotional price, not the amount saved.
 - Leave `landSize`, `floorArea`, or `paymentInfo` as `null` when verified figures are unavailable (renders `"Information Coming Soon"` or enquiry prompt).
 - Set `published: false` to hide a record from all public listings, search results, sitemaps, and `/properties/[slug]`.
 
 ### PostgreSQL + Prisma Production Mode
 1. Provision a PostgreSQL database and set `DATABASE_URL` in `.env` / Vercel project environment variables.
-2. Push the schema and seed initial records:
+2. For an existing database, run [`prisma/manual-migrations/20261215_pre_finished_price_options.sql`](./prisma/manual-migrations/20261215_pre_finished_price_options.sql) and [`prisma/manual-migrations/20261215_remove_missing_property_images.sql`](./prisma/manual-migrations/20261215_remove_missing_property_images.sql) in its SQL console before pushing the schema. The first renames the existing category value without rewriting property rows and adds the price-options JSON column while preserving existing scalar prices. The second removes only references to local image files that are not present in the repository.
+3. Push the schema and seed initial records:
    ```bash
    npm run db:push
    npm run db:seed
    ```
-3. `lib/properties/property.repository.ts` automatically routes all queries to `lib/properties/prisma.adapter.ts` whenever `DATABASE_URL` is set.
+   Re-running the seed upserts known inventory images for existing properties without deleting additional image rows.
+4. `lib/properties/property.repository.ts` automatically routes all queries to `lib/properties/prisma.adapter.ts` whenever `DATABASE_URL` is set. Existing database records with no `priceOptions` continue to use their `price` and `discount` values.
 
 ## Image Configuration (Cloudinary)
 
 1. Upload verified property photographs to Cloudinary.
-2. Update each `PropertyImage.imageUrl` to the `https://res.cloudinary.com/<cloud_name>/...` URL and set `isPlaceholder: false`.
+2. Update each `PropertyImage.imageUrl` to the `https://res.cloudinary.com/<cloud_name>/...` URL and set `isPlaceholder: false`. Placeholder status defaults to `false`; set it to `true` only for intentional placeholder artwork.
 3. `next.config.ts` is pre-configured to allow `res.cloudinary.com` images via `next/image`.
 
 ## Deployment (Vercel)

@@ -9,6 +9,7 @@ import {
 } from "@/lib/properties/property.filters";
 import {
   parsePropertySearchParams,
+  propertyImageSchema,
   propertySchema,
 } from "@/lib/properties/property.schema";
 import {
@@ -23,6 +24,7 @@ import {
   buildWhatsAppEnquiryMessage,
   buildWhatsAppEnquiryUrl,
   formatPropertyPrice,
+  getPropertyPriceOptions,
   getPropertyPricing,
 } from "@/lib/utils";
 import type { Property } from "@/lib/properties/property.types";
@@ -65,6 +67,35 @@ describe("Property Inventory & Schema Validation", () => {
     expect(result.success).toBe(false);
   });
 
+  it("supports labeled price pairs and keeps the first option as the primary price", () => {
+    const dawaki = initialProperties.find(
+      (property) => property.slug === "dittoville-terrace-apartments"
+    )!;
+
+    expect(dawaki.priceOptions).toEqual([
+      { label: "Option 1", price: 75_000_000, discount: 60_000_000 },
+      { label: "Option 2", price: 120_000_000, discount: 100_000_000 },
+    ]);
+    expect(propertySchema.safeParse(dawaki).success).toBe(true);
+    expect(
+      propertySchema.safeParse({
+        ...dawaki,
+        price: 80_000_000,
+      }).success
+    ).toBe(false);
+  });
+
+  it("uses legacy scalar prices when a database row has no price options", () => {
+    const property = {
+      ...initialProperties[0]!,
+      priceOptions: [],
+    };
+
+    expect(getPropertyPriceOptions(property)).toEqual([
+      { label: null, price: property.price, discount: property.discount },
+    ]);
+  });
+
   it("includes the current published property inventory", () => {
     const publishedSlugs = initialProperties
       .filter((property) => property.published)
@@ -88,19 +119,43 @@ describe("Property Inventory & Schema Validation", () => {
     expect(new Set(slugs).size).toBe(slugs.length);
   });
 
-  it("references existing image files for the Lokogoma property", () => {
-    const lokogoma = initialProperties.find(
-      (property) => property.slug === "dittoville-luxury-apartments-lokogoma"
-    );
+  it("marks only Lokogoma as featured by default", () => {
+    const featuredSlugs = initialProperties
+      .filter((property) => property.published && property.featured)
+      .map((property) => property.slug);
 
-    expect(lokogoma).toBeDefined();
-    for (const image of lokogoma?.images ?? []) {
-      const imagePath = join(
-        process.cwd(),
-        "public",
-        ...image.imageUrl.replace(/^\/+/, "").split("/")
-      );
-      expect(existsSync(imagePath), image.imageUrl).toBe(true);
+    expect(featuredSlugs).toEqual(["dittoville-luxury-apartments-lokogoma"]);
+  });
+
+  it("keeps property-specific images free of placeholder overlays", () => {
+    expect(
+      initialProperties.every((property) =>
+        property.images.every((image) => !image.isPlaceholder)
+      )
+    ).toBe(true);
+  });
+
+  it("defaults omitted image placeholder flags to false", () => {
+    const image = {
+      ...initialProperties[0]!.images[0]!,
+      isPlaceholder: undefined,
+    };
+
+    expect(propertyImageSchema.parse(image).isPlaceholder).toBe(false);
+  });
+
+  it("references existing image files for every property", () => {
+    for (const property of initialProperties) {
+      for (const image of property.images) {
+        const imagePath = join(
+          process.cwd(),
+          "public",
+          ...image.imageUrl.replace(/^\/+/, "").split("/")
+        );
+        expect(existsSync(imagePath), `${property.slug}: ${image.imageUrl}`).toBe(
+          true
+        );
+      }
     }
   });
 });
@@ -144,6 +199,27 @@ describe("Property payment-plan data", () => {
     expect(
       getPaymentPlanCollection("dittoville-luxury-apartments-lokogoma")
     ).toBeNull();
+  });
+
+  it("uses a single installment plan for Dittoville apartments", () => {
+    expect(getPaymentPlanCollection("dittoville-apartments")).toEqual({
+      heading: "Payment Plans",
+      description: "Choose a flexible payment plan that works for you.",
+      plans: [
+        {
+          title: "2 pre finished",
+          savingsPercent: 15,
+          depositPercent: 30,
+          durationMonths: 6,
+          paymentMethod: "INSTALLMENTS",
+          conditions: [
+            "Minimum purchase to qualify for SIP",
+            "30% initial deposit",
+            "6 months payment plan",
+          ],
+        },
+      ],
+    });
   });
 });
 
@@ -212,7 +288,7 @@ describe("Search, Combined Filters, Sorting & Pagination", () => {
 
   it("combines multiple filters accurately", async () => {
     const kujeSemiFinished = await searchProperties({
-      category: "SEMI_FINISHED",
+      category: "PRE_FINISHED",
       location: "Dawaki, Abuja",
       availability: "AVAILABLE",
     });
@@ -228,6 +304,7 @@ describe("Search, Combined Filters, Sorting & Pagination", () => {
         ...initialProperties[0]!,
         id: "p1",
         slug: "p1",
+        featured: true,
         price: 45_000_000,
         createdAt: "2026-11-01T00:00:00.000Z",
       },
@@ -235,6 +312,7 @@ describe("Search, Combined Filters, Sorting & Pagination", () => {
         ...initialProperties[1]!,
         id: "p2",
         slug: "p2",
+        featured: false,
         price: 18_000_000,
         createdAt: "2026-11-05T00:00:00.000Z",
       },
@@ -242,6 +320,7 @@ describe("Search, Combined Filters, Sorting & Pagination", () => {
         ...initialProperties[2]!,
         id: "p3",
         slug: "p3",
+        featured: false,
         price: null,
         createdAt: "2026-11-10T00:00:00.000Z",
       },

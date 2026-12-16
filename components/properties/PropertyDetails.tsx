@@ -22,6 +22,8 @@ import {
   buildTelUrl,
   buildWhatsAppEnquiryUrl,
   formatPropertyPrice,
+  getPriceOptionLabel,
+  getPropertyPriceOptions,
   getPropertyPricing,
 } from "@/lib/utils";
 import {
@@ -44,15 +46,10 @@ const statusBadgeVariant: Record<
 export function PropertyDetails({ property }: { property: Property }) {
   const whatsappUrl = buildWhatsAppEnquiryUrl(property.name, property.location);
   const telUrl = buildTelUrl();
-  const { hasDiscount, displayPrice } = getPropertyPricing(
-    property.price,
-    property.discount
+  const priceOptions = getPropertyPriceOptions(property);
+  const hasDiscount = priceOptions.some(
+    (option) => getPropertyPricing(option.price, option.discount).hasDiscount
   );
-  const formattedPrice = formatPropertyPrice(
-    displayPrice,
-    property.currency
-  );
-  const originalPrice = formatPropertyPrice(property.price, property.currency);
   const brochurePdfPath = getPropertyBrochurePath(property.slug);
   const printableBrochurePath = `/properties/${property.slug}/brochure`;
   const paymentPlanCollection = getPaymentPlanCollection(
@@ -145,16 +142,55 @@ export function PropertyDetails({ property }: { property: Property }) {
 
           <div className="rounded-xl border border-lightgrey-border bg-lightgrey px-5 py-4 lg:min-w-[260px] lg:text-right">
             <span className="block text-[11px] font-bold uppercase tracking-wider text-charcoal-subtle">
-              {hasDiscount ? "Promotional Price" : "Approved Price"}
+              {priceOptions.length > 1
+                ? "Price options"
+                : hasDiscount
+                  ? "Promotional Price"
+                  : "Approved Price"}
             </span>
-            {hasDiscount && (
-              <p className="mt-1 text-sm font-medium text-charcoal-subtle line-through">
-                {originalPrice}
+            {priceOptions.length > 0 ? (
+              <div className="mt-2 space-y-3">
+                {priceOptions.map((option, index) => {
+                  const pricing = getPropertyPricing(
+                    option.price,
+                    option.discount
+                  );
+                  const label = getPriceOptionLabel(
+                    option,
+                    index,
+                    priceOptions.length
+                  );
+
+                  return (
+                    <div key={`${option.label ?? index}-${option.price}`}>
+                      {label && (
+                        <p className="text-xs font-semibold text-charcoal-muted">
+                          {label}
+                        </p>
+                      )}
+                      {pricing.hasDiscount && (
+                        <p className="mt-0.5 text-sm font-medium text-charcoal-subtle line-through">
+                          {formatPropertyPrice(
+                            option.price,
+                            property.currency
+                          )}
+                        </p>
+                      )}
+                      <p className="font-heading text-2xl font-extrabold text-navy">
+                        {formatPropertyPrice(
+                          pricing.displayPrice,
+                          property.currency
+                        )}
+                      </p>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <p className="mt-1 font-heading text-2xl font-extrabold text-navy">
+                Contact for Price
               </p>
             )}
-            <p className="mt-1 font-heading text-2xl font-extrabold text-navy">
-              {formattedPrice}
-            </p>
             {hasDiscount && (
               <Badge variant="neutral" className="mt-2">
                 Promotional offer

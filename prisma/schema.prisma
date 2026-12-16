@@ -10,7 +10,7 @@ datasource db {
 enum PropertyCategory {
   LAND_AND_PLOTS
   HOUSES
-  SEMI_FINISHED
+  PRE_FINISHED
   APARTMENTS
   TERRACES
   DEVELOPMENTS
@@ -51,6 +51,7 @@ model Property {
   location           String
   price              Float?
   discount           Float?
+  priceOptions       Json               @default("[]")
   currency           String             @default("NGN")
   landSize           String?
   floorArea          String?

@@ -1,7 +1,7 @@
 export type PropertyCategory =
   | "LAND_AND_PLOTS"
   | "HOUSES"
-  | "SEMI_FINISHED"
+  | "PRE_FINISHED"
   | "APARTMENTS"
   | "TERRACES"
   | "DEVELOPMENTS";
@@ -25,6 +25,13 @@ export interface PropertyImage {
   altText: string;
   displayOrder: number;
   isPlaceholder?: boolean;
+}
+
+export interface PropertyPriceOption {
+  label: string | null;
+  price: number;
+  /** Final promotional price, not a discount amount. */
+  discount: number | null;
 }
 
 export interface PropertyPaymentPlan {
@@ -52,9 +59,11 @@ export interface Property {
   category: PropertyCategory;
   propertyType: string;
   location: string;
+  /** Mirrors the first price option for existing filters and sorting. */
   price: number | null;
   /** Final promotional price, not a discount percentage. */
   discount: number | null;
+  priceOptions: PropertyPriceOption[];
   currency: string;
   landSize: string | null;
   floorArea: string | null;
@@ -96,7 +105,7 @@ export interface PaginatedPropertiesResult {
 export const CATEGORY_LABELS: Record<PropertyCategory, string> = {
   LAND_AND_PLOTS: "Land & Plots",
   HOUSES: "Houses",
-  SEMI_FINISHED: "Semi-Finished",
+  PRE_FINISHED: "Pre-Finished",
   APARTMENTS: "Apartments",
   TERRACES: "Terraces",
   DEVELOPMENTS: "Property Developments",

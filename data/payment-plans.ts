@@ -61,6 +61,24 @@ export const paymentPlansByPropertySlug: Record<
       },
     ],
   },
+  "dittoville-apartments": {
+    heading: "Payment Plans",
+    description: "Choose a flexible payment plan that works for you.",
+    plans: [
+      {
+        title: "2 pre finished",
+        savingsPercent: 15,
+        depositPercent: 30,
+        durationMonths: 6,
+        paymentMethod: "INSTALLMENTS",
+        conditions: [
+          "Minimum purchase to qualify for SIP",
+          "30% initial deposit",
+          "6 months payment plan",
+        ],
+      },
+    ],
+  },
 };
 
 export function getPaymentPlanCollection(

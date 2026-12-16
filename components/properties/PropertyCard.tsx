@@ -2,7 +2,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, MapPin, Maximize2 } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
-import { formatPropertyPrice, getPropertyPricing } from "@/lib/utils";
+import {
+  formatPropertyPrice,
+  getPriceOptionLabel,
+  getPropertyPriceOptions,
+  getPropertyPricing,
+} from "@/lib/utils";
 import {
   AVAILABILITY_LABELS,
   CATEGORY_LABELS,
@@ -19,14 +24,170 @@ const statusBadgeVariant: Record<
   COMING_SOON: "comingSoon",
 };
 
-export function PropertyCard({ property }: { property: Property }) {
+interface PropertyCardProps {
+  property: Property;
+  featuredLayout?: boolean;
+}
+
+export function PropertyCard({
+  property,
+  featuredLayout = false,
+}: PropertyCardProps) {
   const coverImage = property.images[0];
   const sizeDisplay =
     property.landSize || property.floorArea || "Size on enquiry";
-  const { hasDiscount, displayPrice } = getPropertyPricing(
-    property.price,
-    property.discount
+  const priceOptions = getPropertyPriceOptions(property);
+  const hasDiscount = priceOptions.some(
+    (option) => getPropertyPricing(option.price, option.discount).hasDiscount
   );
+
+  if (featuredLayout && property.featured) {
+    return (
+      <article className="group grid h-full overflow-hidden rounded-xl border border-coolblue/25 bg-white shadow-[0_6px_18px_-8px_rgba(31,94,184,0.20)] transition-all duration-300 hover:-translate-y-1 hover:shadow-card-hover md:grid-cols-2">
+        <div className="flex min-h-full flex-col bg-[#356b9a] text-white">
+          <Link
+            href={`/properties/${property.slug}`}
+            aria-label={`View ${property.name}`}
+            className="relative block aspect-[16/9] w-full overflow-hidden bg-navy-900 md:min-h-[240px] md:flex-1 md:aspect-auto"
+          >
+            {coverImage && (
+              <Image
+                src={coverImage.imageUrl}
+                alt={coverImage.altText}
+                fill
+                loading="eager"
+                sizes="(max-width: 768px) 100vw, 50vw"
+                className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+              />
+            )}
+            {coverImage?.isPlaceholder && (
+              <div className="absolute inset-x-0 bottom-0 bg-navy-950/85 px-4 py-2.5">
+                <p className="line-clamp-1 font-heading text-sm font-bold text-white">
+                  {property.name}
+                </p>
+                <p className="mt-1 line-clamp-1 text-[11px] font-medium text-white/90">
+                  {property.location} · {property.propertyType}
+                </p>
+              </div>
+            )}
+            <div className="absolute left-3.5 top-3.5 flex flex-wrap gap-2">
+              <Badge variant="featured">Featured</Badge>
+              <Badge variant={statusBadgeVariant[property.availabilityStatus]}>
+                {AVAILABILITY_LABELS[property.availabilityStatus]}
+              </Badge>
+              {hasDiscount && <Badge variant="neutral">Promo price</Badge>}
+            </div>
+          </Link>
+
+          <div className="mt-auto border-t border-white/30 px-5 py-4 sm:px-7">
+            <span className="block text-xs font-semibold uppercase tracking-wider text-white/80">
+              Price
+            </span>
+            <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
+              <div className="min-w-0 flex-1 space-y-2">
+                {priceOptions.length > 0 ? (
+                  priceOptions.map((option, index) => {
+                    const pricing = getPropertyPricing(
+                      option.price,
+                      option.discount
+                    );
+                    const label = getPriceOptionLabel(
+                      option,
+                      index,
+                      priceOptions.length
+                    );
+
+                    return (
+                      <div key={`${option.label ?? index}-${option.price}`}>
+                        {label && (
+                          <span className="block text-xs font-semibold text-white/80">
+                            {label}
+                          </span>
+                        )}
+                        <div className="flex flex-wrap items-baseline gap-x-2">
+                          {pricing.hasDiscount && (
+                            <span className="text-sm font-medium text-white/75 line-through">
+                              {formatPropertyPrice(
+                                option.price,
+                                property.currency
+                              )}
+                            </span>
+                          )}
+                          <span className="font-heading text-2xl font-extrabold text-white sm:text-3xl">
+                            {formatPropertyPrice(
+                              pricing.displayPrice,
+                              property.currency
+                            )}
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })
+                ) : (
+                  <span className="font-heading text-2xl font-extrabold text-white">
+                    Contact for Price
+                  </span>
+                )}
+              </div>
+              <div className="text-right">
+                <span className="block text-xs font-semibold uppercase tracking-wider text-white/80">
+                  Plot / Size
+                </span>
+                <span className="inline-flex items-center gap-1.5 text-sm font-medium text-white">
+                  <Maximize2 className="h-4 w-4" aria-hidden="true" />
+                  {sizeDisplay}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="flex flex-col p-5 sm:p-7 lg:p-8">
+          <span className="text-xs font-bold uppercase tracking-[0.16em] text-coolblue">
+            {property.projectName}
+          </span>
+          <h3 className="mt-2 font-heading text-2xl font-extrabold leading-tight text-blue sm:text-3xl">
+            {property.name}
+          </h3>
+
+          <dl className="mt-5 grid grid-cols-1 gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
+            <div>
+              <dt className="font-bold text-charcoal">Location</dt>
+              <dd className="mt-0.5 text-charcoal-muted">{property.location}</dd>
+            </div>
+            <div>
+              <dt className="font-bold text-charcoal">Property type</dt>
+              <dd className="mt-0.5 text-charcoal-muted">{property.propertyType}</dd>
+            </div>
+            <div>
+              <dt className="font-bold text-charcoal">Category</dt>
+              <dd className="mt-0.5 text-charcoal-muted">
+                {CATEGORY_LABELS[property.category]}
+              </dd>
+            </div>
+            <div>
+              <dt className="font-bold text-charcoal">Availability</dt>
+              <dd className="mt-0.5 text-charcoal-muted">
+                {AVAILABILITY_LABELS[property.availabilityStatus]}
+              </dd>
+            </div>
+          </dl>
+
+          <p className="mt-5 line-clamp-4 text-sm leading-relaxed text-charcoal-muted">
+            {property.description}
+          </p>
+
+          <Link
+            href={`/properties/${property.slug}`}
+            className="mt-auto inline-flex items-center justify-center gap-1.5 self-start rounded-md border border-lightgrey-border bg-lightgrey/60 px-4 py-2.5 text-sm font-semibold text-navy transition-colors hover:border-navy hover:bg-navy hover:text-white sm:mt-6"
+          >
+            View Details
+            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+        </div>
+      </article>
+    );
+  }
 
   return (
     <article className="group flex h-full flex-col overflow-hidden rounded-xl border border-lightgrey-border bg-white shadow-card transition-all duration-300 hover:-translate-y-1 hover:shadow-card-hover">
@@ -84,19 +245,59 @@ export function PropertyCard({ property }: { property: Property }) {
           <div className="flex items-baseline justify-between gap-2 border-t border-lightgrey-border pt-3">
             <div>
               <span className="block text-[10px] font-semibold uppercase tracking-wider text-charcoal-subtle">
-                Price
+                {priceOptions.length > 1 ? "Price options" : "Price"}
               </span>
-              {hasDiscount && (
-                <span className="block text-xs font-medium text-charcoal-subtle line-through">
-                  {formatPropertyPrice(property.price, property.currency)}
-                </span>
-              )}
-              <span className="font-heading text-base text-[30px] font-extrabold text-navy-dark">
-                {formatPropertyPrice(
-                  displayPrice,
-                  property.currency
+              <div className="mt-1 space-y-2">
+                {priceOptions.length > 0 ? (
+                  priceOptions.map((option, index) => {
+                    const pricing = getPropertyPricing(
+                      option.price,
+                      option.discount
+                    );
+                    const label = getPriceOptionLabel(
+                      option,
+                      index,
+                      priceOptions.length
+                    );
+
+                    return (
+                      <div key={`${option.label ?? index}-${option.price}`}>
+                        {label && (
+                          <span className="block text-[10px] font-semibold text-charcoal-subtle">
+                            {label}
+                          </span>
+                        )}
+                        <div className="flex flex-wrap items-baseline gap-x-1.5">
+                          {pricing.hasDiscount && (
+                            <span className="text-[10px] font-medium text-charcoal-subtle line-through">
+                              {formatPropertyPrice(
+                                option.price,
+                                property.currency
+                              )}
+                            </span>
+                          )}
+                          <span
+                            className={`font-heading font-extrabold text-navy-dark ${
+                              priceOptions.length > 1
+                                ? "text-base"
+                                : "text-[30px]"
+                            }`}
+                          >
+                            {formatPropertyPrice(
+                              pricing.displayPrice,
+                              property.currency
+                            )}
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })
+                ) : (
+                  <span className="font-heading text-[30px] font-extrabold text-navy-dark">
+                    Contact for Price
+                  </span>
                 )}
-              </span>
+              </div>
             </div>
 
             <div className="text-right">
