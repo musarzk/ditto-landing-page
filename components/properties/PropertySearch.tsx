@@ -30,11 +30,11 @@ export function PropertySearch({ value, onSubmit }: PropertySearchProps) {
   return (
     <form
       onSubmit={handleFormSubmit}
-      className="flex flex-1 items-center gap-2"
+      className="flex w-full min-w-0 flex-1 items-center gap-2 sm:max-w-2xl"
       role="search"
       aria-label="Filter properties by keyword"
     >
-      <div className="relative flex-1">
+      <div className="relative min-w-0 flex-1">
         <Search
           className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-charcoal-subtle"
           aria-hidden="true"
@@ -45,7 +45,7 @@ export function PropertySearch({ value, onSubmit }: PropertySearchProps) {
           onChange={(e) => setDraft(e.target.value)}
           placeholder="Search property name, project, or location..."
           aria-label="Search properties"
-          className="pl-10 pr-9"
+          className="pl-10 pr-9 focus:border-lightgrey-border focus:outline-none focus:ring-0"
         />
         {draft && (
           <button

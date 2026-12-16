@@ -22,6 +22,8 @@ import {
   buildTelUrl,
   buildWhatsAppEnquiryUrl,
   formatPropertyPrice,
+  getPriceOptionLabel,
+  getPropertyPriceOptions,
   getPropertyPricing,
 } from "@/lib/utils";
 import {
@@ -44,15 +46,10 @@ const statusBadgeVariant: Record<
 export function PropertyDetails({ property }: { property: Property }) {
   const whatsappUrl = buildWhatsAppEnquiryUrl(property.name, property.location);
   const telUrl = buildTelUrl();
-  const { hasDiscount, displayPrice } = getPropertyPricing(
-    property.price,
-    property.discount
+  const priceOptions = getPropertyPriceOptions(property);
+  const hasDiscount = priceOptions.some(
+    (option) => getPropertyPricing(option.price, option.discount).hasDiscount
   );
-  const formattedPrice = formatPropertyPrice(
-    displayPrice,
-    property.currency
-  );
-  const originalPrice = formatPropertyPrice(property.price, property.currency);
   const brochurePdfPath = getPropertyBrochurePath(property.slug);
   const printableBrochurePath = `/properties/${property.slug}/brochure`;
   const paymentPlanCollection = getPaymentPlanCollection(
@@ -145,16 +142,55 @@ export function PropertyDetails({ property }: { property: Property }) {
 
           <div className="rounded-xl border border-lightgrey-border bg-lightgrey px-5 py-4 lg:min-w-[260px] lg:text-right">
             <span className="block text-[11px] font-bold uppercase tracking-wider text-charcoal-subtle">
-              {hasDiscount ? "Promotional Price" : "Approved Price"}
+              {priceOptions.length > 1
+                ? "Price options"
+                : hasDiscount
+                  ? "Promotional Price"
+                  : "Approved Price"}
             </span>
-            {hasDiscount && (
-              <p className="mt-1 text-sm font-medium text-charcoal-subtle line-through">
-                {originalPrice}
+            {priceOptions.length > 0 ? (
+              <div className="mt-2 space-y-3">
+                {priceOptions.map((option, index) => {
+                  const pricing = getPropertyPricing(
+                    option.price,
+                    option.discount
+                  );
+                  const label = getPriceOptionLabel(
+                    option,
+                    index,
+                    priceOptions.length
+                  );
+
+                  return (
+                    <div key={`${option.label ?? index}-${option.price}`}>
+                      {label && (
+                        <p className="text-xs font-semibold text-charcoal-muted">
+                          {label}
+                        </p>
+                      )}
+                      {pricing.hasDiscount && (
+                        <p className="mt-0.5 text-sm font-medium text-charcoal-subtle line-through">
+                          {formatPropertyPrice(
+                            option.price,
+                            property.currency
+                          )}
+                        </p>
+                      )}
+                      <p className="font-heading text-2xl font-extrabold text-navy">
+                        {formatPropertyPrice(
+                          pricing.displayPrice,
+                          property.currency
+                        )}
+                      </p>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <p className="mt-1 font-heading text-2xl font-extrabold text-navy">
+                Contact for Price
               </p>
             )}
-            <p className="mt-1 font-heading text-2xl font-extrabold text-navy">
-              {formattedPrice}
-            </p>
             {hasDiscount && (
               <Badge variant="neutral" className="mt-2">
                 Promotional offer
@@ -183,7 +219,7 @@ export function PropertyDetails({ property }: { property: Property }) {
                 className="mt-3 inline-flex items-center justify-center gap-2 rounded-md border border-navy bg-white px-4 py-2 text-sm font-semibold text-navy transition-colors hover:bg-navy hover:text-white"
               >
                 <Download className="h-4 w-4" aria-hidden="true" />
-                Prepare Brochure PDF
+                Get Brochure PDF
               </Link>
             )}
           </div>
@@ -307,7 +343,7 @@ export function PropertyDetails({ property }: { property: Property }) {
 
           {/* Right column: Enquiry CTA Sidebar */}
           <aside className="lg:col-span-4">
-            <div className="sticky top-28 rounded-2xl border border-lightgrey-border bg-white p-6 shadow-panel">
+            <div className="sticky top-28 rounded-2xl border border-lightgrey-border bg-white p-5 shadow-panel">
               <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-coolblue">
                 Direct Property Enquiry
               </span>
@@ -319,34 +355,45 @@ export function PropertyDetails({ property }: { property: Property }) {
                 current unit availability, and documentation details.
               </p>
 
-              <div className="mt-6 space-y-3">
-                <a
-                  href={whatsappUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-md bg-[#128C7E] px-5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-[#0e7267]"
+              <div className="mt-4 space-y-3">
+                <Link
+                  href={`/contact?property=${encodeURIComponent(property.slug)}`}
+                  className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-md bg-navy px-5 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-navy-900 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coolblue focus-visible:ring-offset-2"
                 >
-                  <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                  Enquire on WhatsApp
-                </a>
+                  Send Enquiry
+                </Link>
 
-                {telUrl ? (
+                <div className="grid grid-cols-2 gap-3">
                   <a
-                    href={telUrl}
-                    className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-md border border-navy bg-white px-5 text-sm font-semibold text-navy transition-colors hover:bg-navy hover:text-white"
+                    href={whatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Enquire about ${property.name} on WhatsApp`}
+                    className="inline-flex h-12 w-full items-center justify-center gap-1.5 rounded-md bg-[#128C7E] px-2 text-xs font-semibold text-white shadow-sm transition-all hover:bg-[#0e7267] sm:text-sm"
                   >
-                    <Phone className="h-4 w-4" aria-hidden="true" />
-                    Call {siteConfig.contact.phoneNumber}
+                    <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                    WhatsApp
                   </a>
-                ) : (
-                  <Link
-                    href="/#contact"
-                    className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-md border border-lightgrey-border bg-lightgrey px-5 text-sm font-semibold text-navy transition-colors hover:border-navy"
-                  >
-                    <Phone className="h-4 w-4 text-coolblue" aria-hidden="true" />
-                    Telephone Contact Details
-                  </Link>
-                )}
+
+                  {telUrl ? (
+                    <a
+                      href={telUrl}
+                      aria-label={`Call ${siteConfig.contact.phoneNumber}`}
+                      className="inline-flex h-12 w-full items-center justify-center gap-1.5 rounded-md border border-navy bg-white px-2 text-xs font-semibold text-navy transition-colors hover:bg-navy hover:text-white sm:text-sm"
+                    >
+                      <Phone className="h-4 w-4" aria-hidden="true" />
+                      Call
+                    </a>
+                  ) : (
+                    <Link
+                      href="/#contact"
+                      className="inline-flex h-12 w-full items-center justify-center gap-1.5 rounded-md border border-lightgrey-border bg-lightgrey px-2 text-xs font-semibold text-navy transition-colors hover:border-navy sm:text-sm"
+                    >
+                      <Phone className="h-4 w-4 text-coolblue" aria-hidden="true" />
+                      Phone details
+                    </Link>
+                  )}
+                </div>
               </div>
 
               <div className="mt-6 space-y-2 border-t border-lightgrey-border pt-5 text-xs text-charcoal-muted">

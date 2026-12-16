@@ -8,7 +8,7 @@ import { CATEGORY_LABELS, type PropertyCategory } from "@/lib/properties/propert
 const footerCategories: PropertyCategory[] = [
   "LAND_AND_PLOTS",
   "HOUSES",
-  "SEMI_FINISHED",
+  "PRE_FINISHED",
   "APARTMENTS",
   "TERRACES",
   "DEVELOPMENTS",
@@ -77,6 +77,14 @@ export function Footer() {
                   className="transition-colors hover:text-white"
                 >
                   Developments
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/contact"
+                  className="transition-colors hover:text-white"
+                >
+                  Send an Enquiry
                 </Link>
               </li>
             </ul>

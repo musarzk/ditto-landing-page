@@ -8,6 +8,9 @@ export function FeaturedProperties({
 }: {
   properties: Property[];
 }) {
+  const featuredProperties = properties.filter((property) => property.featured);
+  const otherProperties = properties.filter((property) => !property.featured);
+
   return (
     <section className="pb-16 pt-8 md:pb-20 md:pt-10">
       <div className="container">
@@ -34,12 +37,21 @@ export function FeaturedProperties({
           </Link>
         </div>
 
-        {properties.length > 0 ? (
-          <PropertyGrid properties={properties} />
+        {featuredProperties.length > 0 ? (
+          <PropertyGrid properties={featuredProperties} featuredLayout />
         ) : (
           <p className="rounded-xl border border-lightgrey-border bg-lightgrey p-8 text-center text-7m text-charcoal-muted">
             Featured properties will be displayed here once published.
           </p>
+        )}
+
+        {otherProperties.length > 0 && (
+          <div className="mt-10">
+            <h3 className="mb-5 font-heading text-xl font-bold text-navy sm:text-2xl">
+              More Properties
+            </h3>
+            <PropertyGrid properties={otherProperties} />
+          </div>
         )}
       </div>
     </section>

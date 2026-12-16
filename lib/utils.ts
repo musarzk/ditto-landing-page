@@ -1,6 +1,7 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import { siteConfig } from "@/lib/config/site";
+import type { Property, PropertyPriceOption } from "@/lib/properties/property.types";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -38,6 +39,34 @@ export function getPropertyPricing(
     hasDiscount,
     displayPrice: hasDiscount ? discount : price,
   };
+}
+
+export function getPropertyPriceOptions(
+  property: Pick<Property, "priceOptions" | "price" | "discount">
+): PropertyPriceOption[] {
+  if (property.priceOptions.length > 0) {
+    return property.priceOptions;
+  }
+
+  if (property.price === null) {
+    return [];
+  }
+
+  return [
+    {
+      label: null,
+      price: property.price,
+      discount: property.discount,
+    },
+  ];
+}
+
+export function getPriceOptionLabel(
+  option: PropertyPriceOption,
+  index: number,
+  count: number
+): string | null {
+  return option.label ?? (count > 1 ? `Option ${index + 1}` : null);
 }
 
 export function sanitizePhoneForLink(phone: string): string {

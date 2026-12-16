@@ -1,4 +1,4 @@
-import { PrismaClient } from "@prisma/client";
+import { prisma } from "@/lib/prisma";
 import type {
   AvailabilityStatus,
   DevelopmentStatus,
@@ -7,6 +7,7 @@ import type {
   PropertyCategory,
   PropertySearchParams,
 } from "@/lib/properties/property.types";
+import { propertyPriceOptionsSchema } from "@/lib/properties/property.schema";
 
 interface PrismaImageRow {
   id: string;
@@ -29,6 +30,7 @@ interface PrismaPropertyRow {
   location: string;
   price: number | null;
   discount: number | null;
+  priceOptions: unknown;
   currency: string;
   landSize: string | null;
   floorArea: string | null;
@@ -86,20 +88,23 @@ interface TypedPrismaClient {
   property: PropertyDelegate;
 }
 
-declare global {
-  var __dittoPrismaClient: PrismaClient | undefined;
-}
-
 function getPrismaClient(): TypedPrismaClient {
-  if (!globalThis.__dittoPrismaClient) {
-    globalThis.__dittoPrismaClient = new PrismaClient({
-      log: process.env.NODE_ENV === "development" ? ["warn", "error"] : ["error"],
-    });
-  }
-  return globalThis.__dittoPrismaClient as unknown as TypedPrismaClient;
+  return prisma as unknown as TypedPrismaClient;
 }
 
 function mapPrismaProperty(record: PrismaPropertyRow): Property {
+  const priceOptions = propertyPriceOptionsSchema.parse(record.priceOptions);
+  const primaryPriceOption = priceOptions[0];
+  if (
+    primaryPriceOption &&
+    (record.price !== primaryPriceOption.price ||
+      record.discount !== primaryPriceOption.discount)
+  ) {
+    throw new Error(
+      `Property "${record.slug}" has a primary price that does not match its first price option.`
+    );
+  }
+
   const paymentPlans = Array.isArray(record.paymentPlans)
     ? record.paymentPlans.filter(
         (
@@ -148,6 +153,7 @@ function mapPrismaProperty(record: PrismaPropertyRow): Property {
     location: record.location,
     price: record.price,
     discount: record.discount,
+    priceOptions,
     currency: record.currency,
     landSize: record.landSize,
     floorArea: record.floorArea,

@@ -8,6 +8,7 @@ const badgeVariants = cva(
     variants: {
       variant: {
         navy: "bg-navy text-white",
+        featured: "border border-white/30 bg-navy-950/90 text-white shadow-sm",
         coolblue: "bg-coolblue-soft text-coolblue",
         available: "bg-emerald-50 text-emerald-800 border border-emerald-200",
         soldOut: "bg-slate-100 text-slate-700 border border-slate-200",

@@ -19,6 +19,13 @@ async function main() {
         location: property.location,
         price: property.price,
         discount: property.discount,
+        priceOptions: property.priceOptions.map(
+          (option): Prisma.InputJsonObject => ({
+            label: option.label,
+            price: option.price,
+            discount: option.discount,
+          })
+        ),
         currency: property.currency,
         landSize: property.landSize,
         floorArea: property.floorArea,
@@ -40,6 +47,24 @@ async function main() {
         published: property.published,
         seoTitle: property.seoTitle,
         seoDescription: property.seoDescription,
+        images: {
+          upsert: property.images.map((img) => ({
+            where: { id: img.id },
+            update: {
+              imageUrl: img.imageUrl,
+              altText: img.altText,
+              displayOrder: img.displayOrder,
+              isPlaceholder: img.isPlaceholder ?? false,
+            },
+            create: {
+              id: img.id,
+              imageUrl: img.imageUrl,
+              altText: img.altText,
+              displayOrder: img.displayOrder,
+              isPlaceholder: img.isPlaceholder ?? false,
+            },
+          })),
+        },
       },
       create: {
         id: property.id,
@@ -53,6 +78,13 @@ async function main() {
         location: property.location,
         price: property.price,
         discount: property.discount,
+        priceOptions: property.priceOptions.map(
+          (option): Prisma.InputJsonObject => ({
+            label: option.label,
+            price: option.price,
+            discount: option.discount,
+          })
+        ),
         currency: property.currency,
         landSize: property.landSize,
         floorArea: property.floorArea,
@@ -80,7 +112,7 @@ async function main() {
             imageUrl: img.imageUrl,
             altText: img.altText,
             displayOrder: img.displayOrder,
-            isPlaceholder: img.isPlaceholder ?? true,
+            isPlaceholder: img.isPlaceholder ?? false,
           })),
         },
       },

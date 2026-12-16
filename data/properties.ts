@@ -22,11 +22,15 @@ export const initialProperties: Property[] = [
       "Land and residential development opportunity located in Dawaki, Abuja. Take advantage of the ongoing 20% discount for early investors.",
     description:
       "Dittoville Terrace & Apartments is a Ditto Group property opportunity situated in Dawaki, Abuja. Prospective buyers and diaspora investors are invited to contact the Ditto Group advisory desk for verified plot availability, approved pricing, and official documentation details.",
-    category: "SEMI_FINISHED",
-    propertyType: "Land & Residential Plots",
+    category: "PRE_FINISHED",
+    propertyType: "Residential Apartments",
     location: "Dawaki, Abuja",
     price: 75000000,
     discount: 60000000,
+    priceOptions: [
+      { label: "Option 1", price: 75000000, discount: 60000000 },
+      { label: "Option 2", price: 120000000, discount: 100000000 },
+    ],
     currency: "NGN",
     landSize: null,
     floorArea: null,
@@ -43,7 +47,7 @@ export const initialProperties: Property[] = [
         altText:
           "Dittovile Terrace & Apartments in Dawaki, Abuja",
         displayOrder: 0,
-        isPlaceholder: true,
+        isPlaceholder: false,
       },
       {
         id: "img-dittovilledawaki-2",
@@ -52,10 +56,10 @@ export const initialProperties: Property[] = [
         altText:
           "Dittovile Terrace & Apartments in Dawaki, Abuja",
         displayOrder: 1,
-        isPlaceholder: true,
+        isPlaceholder: false,
       },
     ],
-    featured: true,
+    featured: false,
     published: true,
     seoTitle: "Dittoville — Abuja | Ditto Group",
     seoDescription:
@@ -73,11 +77,15 @@ export const initialProperties: Property[] = [
       "Land and property ownership opportunity positioned in Lokogoma, Abuja.",
     description:
       "Dittoville Terraces & Apartments is a Ditto Group development situated in Lokogoma, Abuja. Contact our team directly via WhatsApp or telephone to confirm current availability, approved plot options, and official company documentation.",
-    category: "SEMI_FINISHED",
-    propertyType: "Land & Residential Plots",
+    category: "PRE_FINISHED",
+    propertyType: "Residential Apartments",
     location: "Lokogoma, Abuja",
     price: 80000000,
     discount: null,
+     priceOptions: [
+      { label: "Option 1", price: 80000000, discount: null },
+      { label: "Option 2", price: 100000000, discount: null },
+    ],
     currency: "NGN",
     landSize: null,
     floorArea: null,
@@ -94,7 +102,7 @@ export const initialProperties: Property[] = [
         altText:
           " Dittoville LuxuryApartments in Lokogoma, Abuja",
         displayOrder: 0,
-        isPlaceholder: true,
+        isPlaceholder: false,
       },
     ],
     featured: true,
@@ -120,6 +128,7 @@ export const initialProperties: Property[] = [
     location: "Kaura, Abuja",
     price: 80000000,
     discount: null,
+    priceOptions: [],
     currency: "NGN",
     landSize: null,
     floorArea: null,
@@ -136,19 +145,10 @@ export const initialProperties: Property[] = [
         altText:
           "Dittoville Terraces & Apartments in Kaura, Abuja",
         displayOrder: 0,
-        isPlaceholder: true,
-      },
-      {
-        id: "img-dittoville-kaura-2",
-        propertyId: "dittoville-kaura1",
-        imageUrl: "/images/dittoville-Images/dittovillekaura2.png",
-        altText:
-          "Dittoville Terraces & Apartments in Kaura, Abuja",
-        displayOrder: 1,
-        isPlaceholder: true,
+        isPlaceholder: false,
       },
     ],
-    featured: true,
+    featured: false,
     published: true,
     seoTitle: "Dittoville Terraces & Apartments — Dawaki, Abuja | Ditto Group",
     seoDescription:
@@ -172,6 +172,7 @@ export const initialProperties: Property[] = [
     location: "Guzape, Abuja",
     price: 300000000,
     discount: null,
+    priceOptions: [],
     currency: "NGN",
     landSize: null,
     floorArea: null,
@@ -188,19 +189,10 @@ export const initialProperties: Property[] = [
         altText:
           "Architectural development placeholder for Dittoville Terrace & Apartments in Guzape, Abuja",
         displayOrder: 0,
-        isPlaceholder: true,
-      },
-      {
-        id: "img-dittovilleguzape2",
-        propertyId: "dittoville-guzape",
-        imageUrl: "/images/dittoville-Images/dittovilleguzape2.png",
-        altText:
-          "Apartment perspective placeholder for Dittoville Terrace & Apartments in Guzape, Abuja",
-        displayOrder: 1,
-        isPlaceholder: true,
+        isPlaceholder: false,
       },
     ],
-    featured: true,
+    featured: false,
     published: true,
     seoTitle: "Dittoville Terrace & Apartments — Guzape, Abuja | Ditto Group",
     seoDescription:
@@ -223,11 +215,12 @@ export const initialProperties: Property[] = [
       "Residential home development opportunities situated in Filin Dabo, Abuja.",
     description:
       "Dittoville Garden Filin Dabo comprises residential property opportunities by Ditto Group in Filin Dabo, Abuja. Connect with our representatives for current phase status, verified pricing, and official property specifications.",
-    category: "SEMI_FINISHED",
+    category: "PRE_FINISHED",
     propertyType: "Residential Homes",
     location: "Filin Dabo, Abuja",
     price: null,
     discount: null,
+    priceOptions: [],
     currency: "NGN",
     landSize: null,
     floorArea: null,
@@ -244,19 +237,10 @@ export const initialProperties: Property[] = [
         altText:
           " Dittoville Garden in Filin Dabo, Abuja",
         displayOrder: 0,
-        isPlaceholder: true,
-      },
-      {
-        id: "img-dittoville-garden-filin-dabo-2",
-        propertyId: "dittoville-garden-filin-dabo",
-        imageUrl: "/images/dittoville-Images/dittovillegarden2.svg",
-        altText:
-          "Residential context placeholder for Dittoville Garden Filin Dabo in Filin Dabo, Abuja",
-        displayOrder: 1,
-        isPlaceholder: true,
+        isPlaceholder: false,
       },
     ],
-    featured: true,
+    featured: false,
     published: true,
     seoTitle: "Dittoville Garden Filin Dabo — Filin Dabo, Abuja | Ditto Group",
     seoDescription:
@@ -282,6 +266,7 @@ export const initialProperties: Property[] = [
     location: "Kuje, Abuja",
     price: null,
     discount: null,
+    priceOptions: [],
     currency: "NGN",
     landSize: null,
     floorArea: null,
@@ -298,19 +283,10 @@ export const initialProperties: Property[] = [
         altText:
           "Gidan Hutu Kuje, Abuja",
         displayOrder: 0,
-        isPlaceholder: true,
-      },
-      {
-        id: "img-gidanhutu2",
-        propertyId: "gidanhutu",
-        imageUrl: "/images/dittoville-Images/gidanhutu2.png",
-        altText:
-          "Site concept placeholder for Gidan Hutu Kuje, Abuja",
-        displayOrder: 1,
-        isPlaceholder: true,
+        isPlaceholder: false,
       },
     ],
-    featured: true,
+    featured: false,
     published: true,
     seoTitle: "Gidan Hutu — Kuje, Abuja | Ditto Group",
     seoDescription:

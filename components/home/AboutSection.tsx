@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowUpRight, MessageCircle, Phone, ShieldCheck, Compass, Building2 } from "lucide-react";
-import { buildTelUrl, buildWhatsAppEnquiryUrl } from "@/lib/utils";
+import { ContactTeamDialogTrigger } from "@/components/contact/ContactTeamDialogTrigger";
+import { buildTelUrl } from "@/lib/utils";
 import { siteConfig } from "@/lib/config/site";
 
 const pillars = [
@@ -28,7 +29,6 @@ const pillars = [
 ];
 
 export function AboutSection() {
-  const whatsappUrl = buildWhatsAppEnquiryUrl();
   const telUrl = buildTelUrl();
 
   return (
@@ -111,15 +111,18 @@ export function AboutSection() {
                 Explore Properties
                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
               </Link>
-              <a
-                href={whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
+              <Link
+                href="/contact"
+                className="inline-flex h-12 items-center justify-center gap-2 rounded-md border border-white/25 px-5 text-sm font-semibold text-white transition-all hover:bg-white/10"
+              >
+                Send an Enquiry
+              </Link>
+              <ContactTeamDialogTrigger
                 className="inline-flex h-12 items-center justify-center gap-2 rounded-md bg-[#128C7E] px-6 text-sm font-semibold text-white transition-all hover:bg-[#0e7267]"
               >
                 <MessageCircle className="h-4 w-4" aria-hidden="true" />
                 Contact Our Team
-              </a>
+              </ContactTeamDialogTrigger>
               {telUrl && (
                 <a
                   href={telUrl}
