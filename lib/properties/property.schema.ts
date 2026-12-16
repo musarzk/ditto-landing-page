@@ -98,6 +98,7 @@ export const propertySchema = z.object({
   developmentStatus: developmentStatusSchema,
   features: z.array(z.string()),
   paymentInfo: z.string().nullable(),
+  paymentPlansAvailable: z.boolean(),
   paymentPlans: z.array(propertyPaymentPlanSchema),
   images: z.array(propertyImageSchema).min(1),
   featured: z.boolean(),

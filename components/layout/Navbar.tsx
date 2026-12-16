@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -18,10 +19,18 @@ const navItems: NavItem[] = [
 
 export function Navbar() {
   const pathname = usePathname();
+  const [hash, setHash] = useState("");
+
+  useEffect(() => {
+    const updateHash = () => setHash(window.location.hash);
+    updateHash();
+    window.addEventListener("hashchange", updateHash);
+    return () => window.removeEventListener("hashchange", updateHash);
+  }, [pathname]);
 
   return (
     <header className="sticky top-0 z-40 border-b border-lightgrey-border bg-white/95 backdrop-blur-md">
-      <div className="container flex h-20 items-center justify-between gap-6">
+      <div className="container flex h-20 items-center justify-between gap-6 lg:gap-3">
         <Link
           href="/"
           className="flex flex-col items-start rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coolblue"
@@ -43,23 +52,36 @@ export function Navbar() {
 
         <nav
           aria-label="Primary Navigation"
-          className="hidden items-center gap-7 lg:flex"
+          className="hidden items-center gap-7 lg:ml-auto lg:flex"
         >
           {navItems.map((item) => {
             const baseHref = item.href.split("#")[0] ?? "";
+            const itemHash = item.href.includes("#")
+              ? `#${item.href.split("#")[1]}`
+              : "";
             const isActive =
-              item.href === "/"
-                ? pathname === "/"
-                : baseHref !== "" && pathname.startsWith(baseHref);
+              itemHash
+                ? pathname === baseHref && hash === itemHash
+                : item.href === "/"
+                  ? pathname === "/" && hash !== "#contact"
+                  : pathname === baseHref ||
+                    pathname.startsWith(`${baseHref}/`);
 
             return (
               <Link
                 key={item.href}
                 href={item.href}
+                onClick={() => {
+                  if (itemHash) {
+                    setHash(itemHash);
+                  } else if (item.href === "/") {
+                    setHash("");
+                  }
+                }}
                 className={cn(
                   "text-sm font-medium transition-colors",
                   isActive
-                    ? "font-semibold text-navy"
+                    ? "font-semibold text-coolblue"
                     : "text-charcoal-muted hover:text-coolblue"
                 )}
               >

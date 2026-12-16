@@ -4,6 +4,7 @@ import { ArrowUpRight, MapPin, Maximize2 } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import {
   formatPropertyPrice,
+  getBedroomCountForPriceOption,
   getPriceOptionLabel,
   getPropertyPriceOptions,
   getPropertyPricing,
@@ -75,6 +76,9 @@ export function PropertyCard({
               <Badge variant={statusBadgeVariant[property.availabilityStatus]}>
                 {AVAILABILITY_LABELS[property.availabilityStatus]}
               </Badge>
+              {property.paymentPlansAvailable && (
+                <Badge variant="outline">Payment plan available</Badge>
+              )}
               {hasDiscount && <Badge variant="neutral">Promo price</Badge>}
             </div>
           </Link>
@@ -96,6 +100,11 @@ export function PropertyCard({
                       index,
                       priceOptions.length
                     );
+                    const bedroomCount = getBedroomCountForPriceOption(
+                      property.floorArea,
+                      index,
+                      priceOptions.length
+                    );
 
                     return (
                       <div key={`${option.label ?? index}-${option.price}`}>
@@ -105,20 +114,28 @@ export function PropertyCard({
                           </span>
                         )}
                         <div className="flex flex-wrap items-baseline gap-x-2">
-                          {pricing.hasDiscount && (
-                            <span className="text-sm font-medium text-white/75 line-through">
+                          <div className="flex min-w-0 flex-wrap items-baseline gap-x-2">
+                            {pricing.hasDiscount && (
+                              <span className="text-sm font-medium text-white/75 line-through">
+                                {formatPropertyPrice(
+                                  option.price,
+                                  property.currency
+                                )}
+                              </span>
+                            )}
+                            <span className="font-heading text-2xl font-extrabold text-white sm:text-3xl">
                               {formatPropertyPrice(
-                                option.price,
+                                pricing.displayPrice,
                                 property.currency
                               )}
                             </span>
+                          </div>
+                          {bedroomCount !== undefined && (
+                            <span className="shrink-0 text-sm font-semibold text-white/85">
+                              {bedroomCount}{" "}
+                              {bedroomCount === 1 ? "bed" : "beds"}
+                            </span>
                           )}
-                          <span className="font-heading text-2xl font-extrabold text-white sm:text-3xl">
-                            {formatPropertyPrice(
-                              pricing.displayPrice,
-                              property.currency
-                            )}
-                          </span>
                         </div>
                       </div>
                     );
@@ -208,6 +225,9 @@ export function PropertyCard({
           <Badge variant={statusBadgeVariant[property.availabilityStatus]}>
             {AVAILABILITY_LABELS[property.availabilityStatus]}
           </Badge>
+          {property.paymentPlansAvailable && (
+            <Badge variant="outline">Payment plan available</Badge>
+          )}
           {hasDiscount && <Badge variant="neutral">Promo price</Badge>}
         </div>
         {coverImage?.isPlaceholder && (
@@ -223,11 +243,11 @@ export function PropertyCard({
       </Link>
 
       <div className="flex flex-1 flex-col px-4 py-3">
-        <div className="flex items-center justify-between gap-2 text-[15px] font-semibold uppercase tracking-[0.12em] text-charcoal-subtle">
-          <span className="text-coolblue text-base font-semibold uppercase tracking-[0.12em]">
+        <div className="flex items-center justify-between gap-2">
+          <span className="shrink-0 whitespace-nowrap text-xs font-semibold uppercase tracking-wide text-coolblue">
             {CATEGORY_LABELS[property.category]}
           </span>
-          <span className="inline-flex text-red text-[12px] items-center gap-1 truncate">
+          <span className="inline-flex min-w-0 flex-1 items-center justify-end gap-1 truncate text-[12px] text-red">
             <MapPin className="h-3 w-3 shrink-0" aria-hidden="true" />
             {property.location}
           </span>
@@ -242,8 +262,8 @@ export function PropertyCard({
         </p>
 
         <div className="mt-auto pt-3">
-          <div className="flex items-baseline justify-between gap-2 border-t border-lightgrey-border pt-3">
-            <div>
+          <div className="flex items-start gap-2 border-t border-lightgrey-border pt-3">
+            <div className="min-w-0 flex-1">
               <span className="block text-[10px] font-semibold uppercase tracking-wider text-charcoal-subtle">
                 {priceOptions.length > 1 ? "Price options" : "Price"}
               </span>
@@ -259,6 +279,11 @@ export function PropertyCard({
                       index,
                       priceOptions.length
                     );
+                    const bedroomCount = getBedroomCountForPriceOption(
+                      property.floorArea,
+                      index,
+                      priceOptions.length
+                    );
 
                     return (
                       <div key={`${option.label ?? index}-${option.price}`}>
@@ -267,46 +292,48 @@ export function PropertyCard({
                             {label}
                           </span>
                         )}
-                        <div className="flex flex-wrap items-baseline gap-x-1.5">
-                          {pricing.hasDiscount && (
-                            <span className="text-[10px] font-medium text-charcoal-subtle line-through">
+                        <div className="flex flex-wrap items-baseline gap-x-2">
+                          <div className="flex min-w-0 flex-wrap items-baseline gap-x-1.5">
+                            {pricing.hasDiscount && (
+                              <span className="text-[10px] font-medium text-charcoal-subtle line-through">
+                                {formatPropertyPrice(
+                                  option.price,
+                                  property.currency
+                                )}
+                              </span>
+                            )}
+                            <span className="font-heading text-[15px] font-extrabold leading-tight text-navy-dark">
                               {formatPropertyPrice(
-                                option.price,
+                                pricing.displayPrice,
                                 property.currency
                               )}
                             </span>
+                          </div>
+                          {bedroomCount !== undefined && (
+                            <span className="shrink-0 text-sm font-semibold text-charcoal-muted">
+                              {bedroomCount}{" "}
+                              {bedroomCount === 1 ? "bed" : "beds"}
+                            </span>
                           )}
-                          <span
-                            className={`font-heading font-extrabold text-navy-dark ${
-                              priceOptions.length > 1
-                                ? "text-base"
-                                : "text-[30px]"
-                            }`}
-                          >
-                            {formatPropertyPrice(
-                              pricing.displayPrice,
-                              property.currency
-                            )}
-                          </span>
                         </div>
                       </div>
                     );
                   })
                 ) : (
-                  <span className="font-heading text-[30px] font-extrabold text-navy-dark">
+                  <span className="font-heading text-[15px] font-extrabold leading-tight text-navy-dark">
                     Contact for Price
                   </span>
                 )}
               </div>
             </div>
 
-            <div className="text-right">
+            <div className="w-[46%] min-w-0 text-right">
               <span className="block text-[10px] font-semibold uppercase tracking-wider text-charcoal">
                 Plot / Size
               </span>
-              <span className="inline-flex items-center gap-1 text-s font-medium text-charcoal">
-                <Maximize2 className="h-3 w-3 text-coolblue" aria-hidden="true" />
-                {sizeDisplay}
+              <span className="flex w-full min-w-0 items-center justify-end gap-1 whitespace-nowrap text-[10px] font-medium leading-tight text-charcoal">
+                <Maximize2 className="h-3 w-3 shrink-0 text-coolblue" aria-hidden="true" />
+                <span className="min-w-0 truncate">{sizeDisplay}</span>
               </span>
             </div>
           </div>

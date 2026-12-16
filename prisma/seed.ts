@@ -33,6 +33,7 @@ async function main() {
         developmentStatus: property.developmentStatus,
         features: property.features,
         paymentInfo: property.paymentInfo,
+        paymentPlansAvailable: property.paymentPlansAvailable,
         paymentPlans: property.paymentPlans.map(
           (plan): Prisma.InputJsonObject => ({
             title: plan.title,
@@ -92,6 +93,7 @@ async function main() {
         developmentStatus: property.developmentStatus,
         features: property.features,
         paymentInfo: property.paymentInfo,
+        paymentPlansAvailable: property.paymentPlansAvailable,
         paymentPlans: property.paymentPlans.map(
           (plan): Prisma.InputJsonObject => ({
             title: plan.title,

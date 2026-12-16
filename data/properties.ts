@@ -38,6 +38,7 @@ export const initialProperties: Property[] = [
     developmentStatus: "ONGOING",
     features: [],
     paymentInfo: null,
+    paymentPlansAvailable: true,
     paymentPlans: [],
     images: [
       {
@@ -87,12 +88,13 @@ export const initialProperties: Property[] = [
       { label: "Option 2", price: 100000000, discount: null },
     ],
     currency: "NGN",
-    landSize: null,
-    floorArea: null,
+    landSize: " 200sqm - 300sqm",
+    floorArea: "2 Bedroom and 3 Bedroom",
     availabilityStatus: "AVAILABLE",
     developmentStatus: "SERVICED_PLOTS",
-    features: [],
+    features: [ ],
     paymentInfo: null,
+    paymentPlansAvailable: true,
     paymentPlans: [],
     images: [
       {
@@ -123,7 +125,7 @@ export const initialProperties: Property[] = [
       "Contemporary terrace and apartment residential development in Kaura, Abuja.",
     description:
       "Dittoville Terraces & Apartments is a residential development located in Kaura, Abuja. Reach out to Ditto Group for verified unit availability, floor configurations, approved pricing, and official development updates.",
-    category: "TERRACES",
+    category: "PRE_FINISHED",
     propertyType: "Terraces & Apartments",
     location: "Kaura, Abuja",
     price: 80000000,
@@ -136,6 +138,7 @@ export const initialProperties: Property[] = [
     developmentStatus: "ONGOING",
     features: [],
     paymentInfo: null,
+    paymentPlansAvailable: true,
     paymentPlans: [],
     images: [
       {
@@ -180,6 +183,7 @@ export const initialProperties: Property[] = [
     developmentStatus: "ONGOING",
     features: [],
     paymentInfo: null,
+    paymentPlansAvailable: true,
     paymentPlans: [],
     images: [
       {
@@ -228,6 +232,7 @@ export const initialProperties: Property[] = [
     developmentStatus: "ONGOING",
     features: [],
     paymentInfo: null,
+    paymentPlansAvailable: true,
     paymentPlans: [],
     images: [
       {
@@ -274,6 +279,7 @@ export const initialProperties: Property[] = [
     developmentStatus: "LONG_TERM_INVESTMENT",
     features: [],
     paymentInfo: null,
+    paymentPlansAvailable: true,
     paymentPlans: [],
     images: [
       {

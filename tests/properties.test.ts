@@ -24,6 +24,8 @@ import {
   buildWhatsAppEnquiryMessage,
   buildWhatsAppEnquiryUrl,
   formatPropertyPrice,
+  getBedroomCountForPriceOption,
+  getBedroomCountsFromFloorArea,
   getPropertyPriceOptions,
   getPropertyPricing,
 } from "@/lib/utils";
@@ -96,6 +98,29 @@ describe("Property Inventory & Schema Validation", () => {
     ]);
   });
 
+  it("extracts bedroom counts from floor-area descriptions", () => {
+    expect(getBedroomCountsFromFloorArea("2 Bedroom and 3 Bedroom")).toEqual([
+      2,
+      3,
+    ]);
+    expect(getBedroomCountsFromFloorArea("1 bed, 2 bedrooms")).toEqual([1, 2]);
+    expect(getBedroomCountsFromFloorArea("200sqm - 300sqm")).toEqual([]);
+    expect(getBedroomCountsFromFloorArea(null)).toEqual([]);
+  });
+
+  it("pairs bedroom counts with price options in order", () => {
+    expect(
+      getBedroomCountForPriceOption("2 Bedroom and 3 Bedroom", 0, 2)
+    ).toBe(2);
+    expect(
+      getBedroomCountForPriceOption("2 Bedroom and 3 Bedroom", 1, 2)
+    ).toBe(3);
+    expect(getBedroomCountForPriceOption("2 Bedroom", 1, 2)).toBe(2);
+    expect(
+      getBedroomCountForPriceOption("2 Bedroom, 3 Bedroom, 4 Bedroom", 0, 2)
+    ).toBeUndefined();
+  });
+
   it("includes the current published property inventory", () => {
     const publishedSlugs = initialProperties
       .filter((property) => property.published)
@@ -103,13 +128,11 @@ describe("Property Inventory & Schema Validation", () => {
       .sort();
 
     expect(publishedSlugs).toEqual([
-      "amazon-heights-1-airport-road",
       "dittoville-garden-filin-dabo",
       "dittoville-guzape",
       "dittoville-luxury-apartments-lokogoma",
       "dittoville-terrace-apartments",
       "dittoville-terraces-apartments-kaura",
-      "emerald-2-airport-road-lugbe",
       "gidan-hutu-kuje",
     ]);
   });
@@ -182,44 +205,49 @@ describe("Property promotional pricing", () => {
 });
 
 describe("Property payment-plan data", () => {
-  it("provides the extracted plan tiers only for the configured property", () => {
-    const collection = getPaymentPlanCollection(
-      "dittoville-terrace-apartments"
-    );
+  it("uses plot payment tiers for LAND_AND_PLOTS properties", () => {
+    const collection = getPaymentPlanCollection("LAND_AND_PLOTS");
 
-    expect(collection?.plans.map((plan) => plan.savingsPercent)).toEqual([
-      15, 25, 35, 50,
-    ]);
     expect(collection?.plans.map((plan) => plan.title)).toEqual([
+      "1 Plot",
       "2 Plots",
       "3 Plots",
       "5 Plots",
       "7 Plots",
     ]);
+  });
+
+  it("uses the pre-finished installment plan for all PRE_FINISHED properties", () => {
+    const collection = getPaymentPlanCollection("PRE_FINISHED");
+
+    expect(collection?.plans).toEqual([
+      {
+        title: "1 pre finished",
+        savingsPercent: 5,
+        depositPercent: 30,
+        durationMonths: 6,
+        paymentMethod: "INSTALLMENTS",
+        conditions: [
+          "Minimum purchase to qualify for SIP",
+          "30% initial deposit",
+          "6 months payment plan",
+        ],
+      },
+    ]);
+  });
+
+  it("hides approved payment plans when disabled for a property", () => {
     expect(
-      getPaymentPlanCollection("dittoville-luxury-apartments-lokogoma")
+      getPaymentPlanCollection(
+        "LAND_AND_PLOTS",
+        [],
+        false
+      )
     ).toBeNull();
   });
 
-  it("uses a single installment plan for Dittoville apartments", () => {
-    expect(getPaymentPlanCollection("dittoville-apartments")).toEqual({
-      heading: "Payment Plans",
-      description: "Choose a flexible payment plan that works for you.",
-      plans: [
-        {
-          title: "2 pre finished",
-          savingsPercent: 15,
-          depositPercent: 30,
-          durationMonths: 6,
-          paymentMethod: "INSTALLMENTS",
-          conditions: [
-            "Minimum purchase to qualify for SIP",
-            "30% initial deposit",
-            "6 months payment plan",
-          ],
-        },
-      ],
-    });
+  it("does not apply category plans to other property categories", () => {
+    expect(getPaymentPlanCollection("APARTMENTS")).toBeNull();
   });
 });
 
@@ -282,8 +310,10 @@ describe("Search, Combined Filters, Sorting & Pagination", () => {
       "dittoville-terrace-apartments"
     );
 
-    const byAirport = await searchProperties({ q: "Airport Road" });
-    expect(byAirport.total).toBe(2);
+    const byProject = await searchProperties({ q: "Dittoville Terrace" });
+    expect(byProject.items.map((p) => p.slug)).toContain(
+      "dittoville-terrace-apartments"
+    );
   });
 
   it("combines multiple filters accurately", async () => {
@@ -348,8 +378,8 @@ describe("Search, Combined Filters, Sorting & Pagination", () => {
     const page2 = await searchProperties({ page: 2, pageSize: 3 });
     expect(page1.items.length).toBe(3);
     expect(page2.items.length).toBe(3);
-    expect(page1.total).toBe(8);
-    expect(page1.totalPages).toBe(3);
+    expect(page1.total).toBe(6);
+    expect(page1.totalPages).toBe(2);
     expect(page1.items[0]?.id).not.toBe(page2.items[0]?.id);
   });
 

@@ -38,6 +38,7 @@ interface PrismaPropertyRow {
   developmentStatus: string;
   features: string[];
   paymentInfo: string | null;
+  paymentPlansAvailable: boolean;
   paymentPlans: unknown;
   featured: boolean;
   published: boolean;
@@ -161,6 +162,7 @@ function mapPrismaProperty(record: PrismaPropertyRow): Property {
     developmentStatus: record.developmentStatus as DevelopmentStatus,
     features: record.features,
     paymentInfo: record.paymentInfo,
+    paymentPlansAvailable: record.paymentPlansAvailable,
     paymentPlans,
     images: [...record.images]
       .sort((a, b) => a.displayOrder - b.displayOrder)
