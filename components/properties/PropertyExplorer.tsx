@@ -174,7 +174,12 @@ export function PropertyExplorer({
             {subheading}
           </p>
 
-          <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
+        </div>
+      </section>
+
+      <div className="sticky top-20 z-30 border-b border-lightgrey-border bg-lightgrey/95 px-4 shadow-sm backdrop-blur-md">
+        <div className="container py-3">
+          <div className="mx-auto flex max-w-3xl flex-col gap-2 sm:flex-row sm:items-center sm:justify-center">
             <PropertySearch
               value={currentParams.q}
               onSubmit={handleSearchSubmit}
@@ -183,7 +188,7 @@ export function PropertyExplorer({
               type="button"
               variant="outline"
               onClick={() => setDrawerOpen(true)}
-              className="lg:hidden"
+              className="w-full shrink-0 lg:hidden sm:w-auto"
             >
               <SlidersHorizontal className="h-4 w-4 text-coolblue" aria-hidden="true" />
               Filters
@@ -195,7 +200,7 @@ export function PropertyExplorer({
             </Button>
           </div>
         </div>
-      </section>
+      </div>
 
       {/* Main Content */}
       <section className="container py-10 md:py-14">
@@ -219,7 +224,7 @@ export function PropertyExplorer({
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
           {/* Desktop Sidebar */}
           <aside className="hidden lg:col-span-3 lg:block">
-            <div className="sticky top-28 rounded-xl border border-lightgrey-border bg-white p-5 shadow-card">
+            <div className="sticky top-40 max-h-[calc(100vh-11rem)] overflow-y-auto overscroll-contain rounded-xl border border-lightgrey-border bg-white p-5 shadow-card">
               <PropertyFilters
                 current={currentParams}
                 locations={locations}

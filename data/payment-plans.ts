@@ -1,16 +1,28 @@
 import type {
+  PropertyCategory,
   PropertyPaymentPlan,
   PropertyPaymentPlanCollection,
 } from "@/lib/properties/property.types";
 
-export const paymentPlansByPropertySlug: Record<
-  string,
-  PropertyPaymentPlanCollection
+const paymentPlansByCategory: Partial<
+  Record<PropertyCategory, PropertyPaymentPlanCollection>
 > = {
-  "dittoville-terrace-apartments": {
+  LAND_AND_PLOTS: {
     heading: "Payment Plans",
     description: "Choose a flexible payment plan that works for you.",
     plans: [
+      {
+        title: "1 Plot",
+        savingsPercent: 10,
+        depositPercent: 50,
+        durationMonths: 3,
+        paymentMethod: "INSTALLMENTS",
+        conditions: [
+          "Minimum purchase to qualify for SIP",
+          "50% initial deposit",
+          "3 months payment plan",
+        ],
+      },
       {
         title: "2 Plots",
         savingsPercent: 15,
@@ -61,13 +73,13 @@ export const paymentPlansByPropertySlug: Record<
       },
     ],
   },
-  "dittoville-apartments": {
+  PRE_FINISHED: {
     heading: "Payment Plans",
     description: "Choose a flexible payment plan that works for you.",
     plans: [
       {
-        title: "2 pre finished",
-        savingsPercent: 15,
+        title: "1 pre finished",
+        savingsPercent: 5,
         depositPercent: 30,
         durationMonths: 6,
         paymentMethod: "INSTALLMENTS",
@@ -82,10 +94,12 @@ export const paymentPlansByPropertySlug: Record<
 };
 
 export function getPaymentPlanCollection(
-  propertySlug: string,
-  fallbackPlans: PropertyPaymentPlan[] = []
+  category: PropertyCategory,
+  fallbackPlans: PropertyPaymentPlan[] = [],
+  paymentPlansAvailable = true
 ): PropertyPaymentPlanCollection | null {
-  const configuredPlans = paymentPlansByPropertySlug[propertySlug];
+  if (!paymentPlansAvailable) return null;
+  const configuredPlans = paymentPlansByCategory[category];
   if (configuredPlans) return configuredPlans;
   if (fallbackPlans.length === 0) return null;
 

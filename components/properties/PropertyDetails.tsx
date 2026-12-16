@@ -22,6 +22,7 @@ import {
   buildTelUrl,
   buildWhatsAppEnquiryUrl,
   formatPropertyPrice,
+  getBedroomCountForPriceOption,
   getPriceOptionLabel,
   getPropertyPriceOptions,
   getPropertyPricing,
@@ -53,8 +54,9 @@ export function PropertyDetails({ property }: { property: Property }) {
   const brochurePdfPath = getPropertyBrochurePath(property.slug);
   const printableBrochurePath = `/properties/${property.slug}/brochure`;
   const paymentPlanCollection = getPaymentPlanCollection(
-    property.slug,
-    property.paymentPlans
+    property.category,
+    property.paymentPlans,
+    property.paymentPlansAvailable
   );
 
   const specs = [
@@ -140,7 +142,7 @@ export function PropertyDetails({ property }: { property: Property }) {
             </p>
           </div>
 
-          <div className="rounded-xl border border-lightgrey-border bg-lightgrey px-5 py-4 lg:min-w-[260px] lg:text-right">
+          <div className="rounded-xl border border-lightgrey-border bg-lightgrey px-5 py-4 text-center lg:min-w-[260px]">
             <span className="block text-[11px] font-bold uppercase tracking-wider text-charcoal-subtle">
               {priceOptions.length > 1
                 ? "Price options"
@@ -160,13 +162,31 @@ export function PropertyDetails({ property }: { property: Property }) {
                     index,
                     priceOptions.length
                   );
+                  const bedroomCount = getBedroomCountForPriceOption(
+                    property.floorArea,
+                    index,
+                    priceOptions.length
+                  );
 
                   return (
                     <div key={`${option.label ?? index}-${option.price}`}>
-                      {label && (
-                        <p className="text-xs font-semibold text-charcoal-muted">
-                          {label}
-                        </p>
+                      {(label || bedroomCount !== undefined) && (
+                        <div className="flex items-center justify-center gap-2">
+                          {label && (
+                            <span className="text-xs font-semibold text-charcoal-muted">
+                              {label}
+                            </span>
+                          )}
+                          {bedroomCount !== undefined && (
+                            <Badge
+                              variant="coolblue"
+                              className="px-2 py-0.5 text-xs leading-4"
+                            >
+                              {bedroomCount}{" "}
+                              {bedroomCount === 1 ? "bed" : "beds"}
+                            </Badge>
+                          )}
+                        </div>
                       )}
                       {pricing.hasDiscount && (
                         <p className="mt-0.5 text-sm font-medium text-charcoal-subtle line-through">
@@ -312,33 +332,35 @@ export function PropertyDetails({ property }: { property: Property }) {
               )}
             </section>
 
-            {/* Approved Payment Information */}
-            <section aria-labelledby="payment-heading">
-              <div className="rounded-xl border border-lightgrey-border bg-coolblue-soft/40 p-6">
-                <div className="flex items-start gap-3">
-                  <CreditCard
-                    className="mt-0.5 h-5 w-5 shrink-0 text-coolblue"
-                    aria-hidden="true"
-                  />
-                  <div className="min-w-0 flex-1">
-                    <h2
-                      id="payment-heading"
-                      className="font-heading text-lg font-bold text-navy"
-                    >
-                      Approved Payment Information
-                    </h2>
-                    <p className="mt-1.5 text-sm leading-relaxed text-charcoal-muted">
-                      {property.paymentInfo ??
-                        paymentPlanCollection?.description ??
-                        "Approved payment structures, plot/unit pricing, and official commercial terms are issued directly by Ditto Group representatives upon enquiry."}
-                    </p>
+            {/* Payment plan availability */}
+            {property.paymentPlansAvailable && (
+              <section aria-labelledby="payment-heading">
+                <div className="rounded-xl border border-lightgrey-border bg-coolblue-soft/40 p-6">
+                  <div className="flex items-start gap-3">
+                    <CreditCard
+                      className="mt-0.5 h-5 w-5 shrink-0 text-coolblue"
+                      aria-hidden="true"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <h2
+                        id="payment-heading"
+                        className="font-heading text-lg font-bold text-navy"
+                      >
+                        Approved payment plan
+                      </h2>
+                      <p className="mt-1.5 text-sm leading-relaxed text-charcoal-muted">
+                        {property.paymentInfo ??
+                          paymentPlanCollection?.description ??
+                          "Payment plans are available for this property. Contact Ditto Group for approved options and terms."}
+                      </p>
+                    </div>
                   </div>
+                  {paymentPlanCollection && (
+                    <PropertyPaymentPlans collection={paymentPlanCollection} />
+                  )}
                 </div>
-                {paymentPlanCollection && (
-                  <PropertyPaymentPlans collection={paymentPlanCollection} />
-                )}
-              </div>
-            </section>
+              </section>
+            )}
           </div>
 
           {/* Right column: Enquiry CTA Sidebar */}

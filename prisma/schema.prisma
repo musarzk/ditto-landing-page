@@ -59,6 +59,7 @@ model Property {
   developmentStatus  DevelopmentStatus  @default(PENDING_VERIFICATION)
   features           String[]
   paymentInfo        String?
+  paymentPlansAvailable Boolean            @default(true)
   paymentPlans       Json               @default("[]")
   featured           Boolean            @default(false)
   published          Boolean            @default(false)

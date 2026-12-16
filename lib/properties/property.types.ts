@@ -71,6 +71,7 @@ export interface Property {
   developmentStatus: DevelopmentStatus;
   features: string[];
   paymentInfo: string | null;
+  paymentPlansAvailable: boolean;
   paymentPlans: PropertyPaymentPlan[];
   images: PropertyImage[];
   featured: boolean;

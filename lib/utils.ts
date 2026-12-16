@@ -61,6 +61,28 @@ export function getPropertyPriceOptions(
   ];
 }
 
+export function getBedroomCountsFromFloorArea(
+  floorArea: string | null
+): number[] {
+  if (!floorArea) return [];
+
+  return Array.from(
+    floorArea.matchAll(/\b(\d+)\s*(?:bed(?:room)?s?)\b/gi),
+    (match) => Number(match[1])
+  );
+}
+
+export function getBedroomCountForPriceOption(
+  floorArea: string | null,
+  optionIndex: number,
+  optionCount: number
+): number | undefined {
+  const bedroomCounts = getBedroomCountsFromFloorArea(floorArea);
+  if (bedroomCounts.length === 1) return bedroomCounts[0];
+  if (bedroomCounts.length === optionCount) return bedroomCounts[optionIndex];
+  return undefined;
+}
+
 export function getPriceOptionLabel(
   option: PropertyPriceOption,
   index: number,

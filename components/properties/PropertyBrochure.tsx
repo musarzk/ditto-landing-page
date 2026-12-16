@@ -34,8 +34,9 @@ export function PropertyBrochure({ property }: { property: Property }) {
     (option) => getPropertyPricing(option.price, option.discount).hasDiscount
   );
   const paymentPlanCollection = getPaymentPlanCollection(
-    property.slug,
-    property.paymentPlans
+    property.category,
+    property.paymentPlans,
+    property.paymentPlansAvailable
   );
 
   return (
@@ -203,25 +204,21 @@ export function PropertyBrochure({ property }: { property: Property }) {
             </section>
           )}
 
-          {(property.paymentInfo || paymentPlanCollection) && (
+          {property.paymentPlansAvailable && (
             <section aria-labelledby="brochure-payment-heading">
               <h2
                 id="brochure-payment-heading"
                 className="font-heading text-xl font-bold text-navy"
               >
-                Approved payment information
+                Approved payment plan
               </h2>
-              {property.paymentInfo && (
-                <p className="mt-2 text-sm leading-relaxed text-charcoal-muted">
-                  {property.paymentInfo}
-                </p>
-              )}
+              <p className="mt-2 text-sm leading-relaxed text-charcoal-muted">
+                {property.paymentInfo ??
+                  paymentPlanCollection?.description ??
+                  "Payment plans are available for this property. Contact Ditto Group for approved options and terms."}
+              </p>
               {paymentPlanCollection && (
-                <>
-                  <p className="mt-2 text-sm leading-relaxed text-charcoal-muted">
-                    {paymentPlanCollection.description}
-                  </p>
-                  <ul className="mt-3 grid gap-3 sm:grid-cols-2">
+                <ul className="mt-3 grid gap-3 sm:grid-cols-2">
                   {paymentPlanCollection.plans.map((plan) => (
                     <li
                       key={plan.title}
@@ -245,8 +242,7 @@ export function PropertyBrochure({ property }: { property: Property }) {
                       </ul>
                     </li>
                   ))}
-                  </ul>
-                </>
+                </ul>
               )}
             </section>
           )}
